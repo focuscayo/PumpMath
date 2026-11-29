@@ -49,6 +49,8 @@ dl{margin:22px 0 0;font-size:.94rem}
 dl div{border-top:1px solid #729766;padding:10px 0}
 dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:640px){.layout{grid-template-columns:1fr}.estimates{order:-1}header{margin-bottom:18px}}
+.price-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.refresh-price{color:var(--mint);border:1px solid var(--edge);border-radius:11px;padding:11px 10px;font-size:.85rem;text-decoration:none}
 </style>
 </head>
 <body>
@@ -61,7 +63,8 @@ dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 <div class="gauge" aria-label="Tank percentages"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
 <div class="ticks"><span>Empty · 0 L</span><span>Full · 59 L</span></div>
 <label class="field">Fuel currently in tank (%)<input id="fuel-percent" type="number" min="0" max="100" step="0.01" value="50" inputmode="decimal" required></label>
-<label class="field">Pump price (S$/L)<input id="price" type="number" min="0" step="0.01" value="3.56" inputmode="decimal" required></label>
+<div class="price-row"><label class="field">Pump price (S$/L)<input id="price" type="number" min="0" step="0.01" value="3.56" inputmode="decimal" required></label><a class="refresh-price" href="https://github.com/focuscayo/PumpMath/actions/workflows/refresh-price.yml" target="_blank" rel="noopener">Refresh price</a></div>
+<p class="note" id="price-status" aria-live="polite">Checking last published Esso 95 price…</p>
 <fieldset><legend>Percentage discount</legend><div class="choices">
 <label><input type="radio" name="discount" value="14" checked><span>14% off</span></label>
 <label><input type="radio" name="discount" value="23"><span>23% off</span></label>
@@ -183,6 +186,39 @@ document.querySelector('main').addEventListener('input', event => {
   render();
 });
 render();
+
+const priceInput = get('price');
+let manualPrice = false;
+priceInput.addEventListener('input', () => { manualPrice = true; });
+
+async function loadPublishedPrice() {
+  const status = get('price-status');
+  try {
+    const response = await fetch('https://raw.githubusercontent.com/focuscayo/PumpMath/main/price.json', {cache: 'no-store'});
+    if (!response.ok) throw new Error('Price unavailable');
+    const {pricePerLitre, checkedAt} = await response.json();
+    const date = new Date(checkedAt);
+    if (!Number.isFinite(pricePerLitre) || pricePerLitre <= 0 || !Number.isFinite(date.getTime())) {
+      throw new Error('Invalid price');
+    }
+    if (!manualPrice) {
+      priceInput.value = pricePerLitre.toFixed(2);
+      render();
+    }
+    const time = date.toLocaleString('en-SG', {dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Singapore'});
+    status.textContent = 'Motorist Esso 95: S
+</body>
+</html>
+ + pricePerLitre.toFixed(2) + '/L · checked ' + time + ' SGT';
+  } catch {
+    status.textContent = 'Motorist price unavailable. You can edit the pump price.';
+  }
+}
+
+loadPublishedPrice();
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) loadPublishedPrice();
+});
 </script>
 </body>
 </html>

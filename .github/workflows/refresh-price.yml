@@ -1,0 +1,23 @@
+name: Refresh Esso 95 price
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/refresh-price.yml]
+permissions:
+  contents: write
+concurrency: refresh-esso-price
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/refresh_price.py
+      - name: Publish latest successful check
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add price.json
+          git commit -m 'Refresh Esso 95 pump price'
+          git push origin HEAD:main
