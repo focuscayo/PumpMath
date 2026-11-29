@@ -1,13 +1,12 @@
 import json
 import re
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.request import urlopen
 
 SOURCE = "https://www.motorist.sg/petrol-prices"
 
-with urlopen(SOURCE, timeout=20) as response:
-    html = response.read().decode("utf-8")
+html = Path(sys.argv[1]).read_text(encoding="utf-8")
 
 prices = []
 for row in re.findall(r"<tr\b[^>]*>(.*?)</tr>", html, re.S):

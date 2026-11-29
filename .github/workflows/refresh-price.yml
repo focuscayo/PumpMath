@@ -13,7 +13,10 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/refresh_price.py
+      - name: Read Motorist pump prices
+        run: |
+          curl --fail --silent --show-error --location --max-time 20 https://www.motorist.sg/petrol-prices -o "$RUNNER_TEMP/motorist.html"
+          python3 scripts/refresh_price.py "$RUNNER_TEMP/motorist.html"
       - name: Publish latest successful check
         run: |
           git config user.name 'github-actions[bot]'
