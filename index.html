@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111f1b">
+<title>PumpMath</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#f1f8f3;background:#111f1b;color-scheme:dark;--mint:#bafa9d;--muted:#aec4b9;--edge:#395248}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:920px;margin:auto;padding:clamp(22px,5vw,56px) 18px}
+h1{font-size:clamp(2.45rem,7vw,4.5rem);letter-spacing:-.07em;line-height:1;margin:0}
+header p,.note,.ticks{color:var(--muted)}
+header{margin-bottom:28px}
+.layout{display:grid;grid-template-columns:1.14fr 1fr;gap:16px;align-items:start}
+section{border:1px solid var(--edge);border-radius:24px;padding:clamp(18px,4vw,29px);background:#192b24}
+h2{font-size:1rem;margin:0 0 13px}
+.row,.ticks,dl div{display:flex;justify-content:space-between;gap:8px}
+output#fuel-value{color:var(--mint);font-weight:750}
+input[type=range]{width:100%;accent-color:var(--mint);height:44px;margin:0}
+.ticks,.note{font-size:.86rem}
+.field{display:grid;gap:7px;margin-top:20px}
+input[type=number],select{width:100%;background:#12221c;border:1px solid var(--edge);border-radius:11px;color:inherit;padding:10px 12px;font:inherit;font-size:16px;min-height:44px}
+fieldset{border:0;margin:20px 0 0;padding:0;min-width:0}
+legend{padding:0;margin-bottom:8px}
+.choices,.extra{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choices label{position:relative;cursor:pointer}
+.choices input{position:absolute;opacity:0}
+.choices span{display:block;text-align:center;padding:10px;border:1px solid var(--edge);border-radius:11px}
+.choices input:checked+span{background:var(--mint);color:#182719;font-weight:750}
+:focus-visible,.choices input:focus-visible+span{outline:2px solid var(--mint);outline-offset:3px}
+.total{background:var(--mint);color:#172719;border-color:transparent}
+.amount{display:block;font-weight:800;font-size:clamp(2.5rem,7vw,4.25rem);letter-spacing:-.08em;line-height:1.05;overflow-wrap:anywhere}
+.total p{margin:9px 0 0}
+dl{margin:22px 0 0;font-size:.94rem}
+dl div{border-top:1px solid #729766;padding:10px 0}
+dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:640px){.layout{grid-template-columns:1fr}.total{order:-1}header{margin-bottom:18px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>PumpMath</h1><p>Know what to ask for at the pump and what you’ll pay.</p></header>
+<div class="layout">
+<section aria-label="Fuel and discounts">
+<div class="row"><h2><label for="fuel">Fuel currently in tank</label></h2><output id="fuel-value" for="fuel">30 L</output></div>
+<input id="fuel" type="range" min="0" max="59" step="0.5" value="30">
+<div class="ticks"><span>Empty · 0 L</span><span>Full · 59 L</span></div>
+<label class="field">Pump price (S$/L)<input id="price" type="number" min="0" step="0.01" value="3.30" inputmode="decimal" required></label>
+<fieldset><legend>Percentage discount</legend><div class="choices">
+<label><input type="radio" name="discount" value="14" checked><span>14% off</span></label>
+<label><input type="radio" name="discount" value="21"><span>21% off</span></label>
+</div></fieldset>
+<div class="extra">
+<label class="field">Extra discount (S$)<input id="extra" type="number" min="0" step="0.01" value="4" inputmode="decimal" required></label>
+<label class="field">Reference volume (L)<input id="basis" type="number" min="0.01" step="0.01" value="60" inputmode="decimal" required></label>
+</div>
+<label class="field">Extra discount rule<select id="rule"><option value="prorated">Prorate by litres pumped</option><option value="minimum">Apply only at the minimum volume</option></select></label>
+<p class="note" id="rule-note"></p>
+</section>
+<section class="total" aria-label="Top-up estimate" aria-live="polite">
+<h2>Ask for at the pump</h2>
+<output class="amount" id="gross"></output>
+<p id="volume"></p>
+<dl>
+<div><dt>Percentage savings</dt><dd id="percent-saving"></dd></div>
+<div><dt>Extra savings</dt><dd id="extra-saving"></dd></div>
+<div><dt><strong>Estimated amount payable</strong></dt><dd><strong id="payable"></strong></dd></div>
+</dl>
+</section>
+</div>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const money = value => 'S$' + (value / 100).toLocaleString('en-SG', {
+  minimumFractionDigits: 2, maximumFractionDigits: 2
+});
+const litres = value => value.toLocaleString('en-SG', {maximumFractionDigits: 2});
+
+function estimate(currentFuel, price, percentage, extra, basis, rule) {
+  const volume = 59 - currentFuel;
+  const gross = Math.round(volume * price * 100);
+  const percentageSavings = Math.round(gross * percentage / 100);
+  const factor = rule === 'minimum' ? Number(volume >= basis) : volume / basis;
+  const extraSavings = Math.min(gross - percentageSavings, Math.round(extra * factor * 100));
+  return {volume, gross, percentageSavings, extraSavings, payable: gross - percentageSavings - extraSavings};
+}
+
+function render() {
+  const currentFuel = get('fuel').valueAsNumber;
+  const [price, extra, basis] = ['price', 'extra', 'basis'].map(get);
+  const percentage = Number(document.querySelector('input[name="discount"]:checked').value);
+  const rule = get('rule').value;
+  get('fuel-value').textContent = litres(currentFuel) + ' L';
+  get('fuel').setAttribute('aria-valuetext', litres(currentFuel) + ' litres');
+  get('volume').textContent = litres(59 - currentFuel) + ' L to reach a full tank';
+  const valid = [price, extra, basis].every(input => input.validity.valid && Number.isFinite(input.valueAsNumber));
+  get('rule-note').textContent = rule === 'minimum'
+    ? 'The extra discount applies once per fill when you reach the reference volume.'
+    : 'The extra discount scales with the litres pumped and is applied after the percentage discount.';
+  const result = valid && estimate(currentFuel, price.valueAsNumber, percentage, extra.valueAsNumber, basis.valueAsNumber, rule);
+  for (const [id, key] of [['gross','gross'],['percent-saving','percentageSavings'],['extra-saving','extraSavings'],['payable','payable']]) {
+    get(id).textContent = result ? money(result[key]) : '—';
+  }
+}
+
+document.querySelector('main').addEventListener('input', render);
+render();
+</script>
+</body>
+</html>
