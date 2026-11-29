@@ -90,6 +90,20 @@ dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 <div><dt><strong>Estimated amount payable</strong></dt><dd><strong id="payable"></strong></dd></div>
 </dl>
 </section>
+<section aria-labelledby="custom-pump-title">
+<h2 id="custom-pump-title">Choose your own pump amount</h2>
+<label class="field">Amount to ask for at the pump (S$)
+  <input id="pump-amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 70">
+</label>
+<p class="note" id="pump-amount-note" role="status" hidden></p>
+<dl id="pump-amount-results" aria-live="polite" hidden>
+<div><dt>Brand savings</dt><dd id="pump-brand-savings"></dd></div>
+<div><dt>Coupon savings</dt><dd id="pump-coupon-savings"></dd></div>
+<div><dt>Total savings</dt><dd id="pump-total-savings"></dd></div>
+<div><dt><strong>Estimated amount payable</strong></dt><dd><strong id="pump-payable"></strong></dd></div>
+<div><dt>Fuel in tank after filling</dt><dd id="pump-fuel-after"></dd></div>
+</dl>
+</section>
 <section class="best" id="best" aria-label="Best discount top-up" aria-live="polite" hidden>
 <h2>Top-up for the best discount rate</h2>
 <output class="amount" id="best-gross"></output>
@@ -149,6 +163,41 @@ function renderBest(hasCoupon, result, price, percentage, couponCents, threshold
   get('best-payable').textContent = money(best.payable);
 }
 
+function customTopUp(requested, fullTank, price, percentage, couponCents, thresholdCents) {
+  const gross = Math.min(requested, fullTank.gross);
+  const added = gross === fullTank.gross && requested > 0 ? fullTank.volume : gross / (price * 100);
+  const fuelAfter = Math.min(59, 59 - fullTank.volume + added);
+  return {gross, fuelAfter, ...discounts(gross, percentage, couponCents, thresholdCents)};
+}
+
+function renderCustom(fullTank, price, percentage, couponCents, thresholdCents) {
+  const input = get('pump-amount');
+  const note = get('pump-amount-note');
+  const hasAmount = input.value !== '' || input.validity.badInput;
+  const valid = hasAmount && input.validity.valid && fullTank && price > 0;
+  get('pump-amount-results').hidden = !valid;
+  note.hidden = !hasAmount || Boolean(valid);
+  if (!valid) {
+    note.textContent = 'Enter a valid pump amount, fuel level, price and any applicable coupon amounts.';
+    return;
+  }
+
+  const requested = Math.round(input.valueAsNumber * 100);
+  const topUp = customTopUp(requested, fullTank, price, percentage, couponCents, thresholdCents);
+  const savings = topUp.gross - topUp.payable;
+  const rate = topUp.gross ? savings / topUp.gross : 0;
+  const formatRate = value => value.toLocaleString('en-SG', {style: 'percent', maximumFractionDigits: 2});
+  if (requested > topUp.gross) {
+    note.hidden = false;
+    note.textContent = 'Your tank can take about ' + money(topUp.gross) + ' of fuel. The estimate uses that amount.';
+  }
+  get('pump-brand-savings').textContent = money(topUp.percentageSavings) + ' (' + percentage + '%)';
+  get('pump-coupon-savings').textContent = money(topUp.extraSavings);
+  get('pump-total-savings').textContent = money(savings) + ' (' + formatRate(rate) + ')';
+  get('pump-payable').textContent = money(topUp.payable);
+  get('pump-fuel-after').textContent = litres(topUp.fuelAfter) + ' L (' + formatRate(topUp.fuelAfter / 59) + ')';
+}
+
 function render() {
   const fuelPercent = get('fuel-percent');
   const validFuel = fuelPercent.validity.valid;
@@ -174,6 +223,7 @@ function render() {
   }
   get('percent-saving').textContent = result ? money(result.percentageSavings) + ' (' + percentage + '%)' : '—';
   renderBest(hasCoupon, result, price.valueAsNumber, percentage, couponCents, thresholdCents);
+  renderCustom(result, price.valueAsNumber, percentage, couponCents, thresholdCents);
 }
 
 document.querySelector('main').addEventListener('input', event => {
