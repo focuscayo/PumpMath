@@ -38,13 +38,16 @@ legend{padding:0;margin-bottom:8px}
 .choices span{display:block;text-align:center;padding:10px;border:1px solid var(--edge);border-radius:11px}
 .choices input:checked+span{background:var(--mint);color:#182719;font-weight:750}
 :focus-visible,.choices input:focus-visible+span{outline:2px solid var(--mint);outline-offset:3px}
+.estimates{display:grid;gap:16px}
+.best .amount{color:var(--mint)}
+.best p{margin:9px 0 0;color:var(--muted);font-size:.94rem}
 .total{background:var(--mint);color:#172719;border-color:transparent}
 .amount{display:block;font-weight:800;font-size:clamp(2.5rem,7vw,4.25rem);letter-spacing:-.08em;line-height:1.05;overflow-wrap:anywhere}
 .total p{margin:9px 0 0}
 dl{margin:22px 0 0;font-size:.94rem}
 dl div{border-top:1px solid #729766;padding:10px 0}
 dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
-@media(max-width:640px){.layout{grid-template-columns:1fr}.total{order:-1}header{margin-bottom:18px}}
+@media(max-width:640px){.layout{grid-template-columns:1fr}.estimates{order:-1}header{margin-bottom:18px}}
 </style>
 </head>
 <body>
@@ -74,6 +77,7 @@ dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 <p class="note">The coupon applies once for each full spending increment, based on the pump total before discounts.</p>
 </div>
 </section>
+<div class="estimates">
 <section class="total" aria-label="Top-up estimate" aria-live="polite">
 <h2>Ask for at the pump</h2>
 <output class="amount" id="gross"></output>
@@ -84,6 +88,17 @@ dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 <div><dt><strong>Estimated amount payable</strong></dt><dd><strong id="payable"></strong></dd></div>
 </dl>
 </section>
+<section class="best" id="best" aria-label="Best discount top-up" aria-live="polite" hidden>
+<h2>Top-up for the best discount rate</h2>
+<output class="amount" id="best-gross"></output>
+<p id="best-detail"></p>
+<dl id="best-breakdown" hidden>
+<div><dt>Combined discount</dt><dd id="best-rate"></dd></div>
+<div><dt>Coupon savings</dt><dd id="best-coupon"></dd></div>
+<div><dt><strong>Estimated amount payable</strong></dt><dd><strong id="best-payable"></strong></dd></div>
+</dl>
+</section>
+</div>
 </div>
 </main>
 <script>
@@ -96,10 +111,40 @@ const litres = value => value.toLocaleString('en-SG', {maximumFractionDigits: 2}
 function estimate(currentFuel, price, percentage, couponCents, thresholdCents) {
   const volume = 59 - currentFuel;
   const gross = Math.round(volume * price * 100);
+  return {volume, gross, ...discounts(gross, percentage, couponCents, thresholdCents)};
+}
+
+function discounts(gross, percentage, couponCents, thresholdCents) {
   const percentageSavings = Math.round(gross * percentage / 100);
   const uses = Math.floor(gross / thresholdCents);
   const extraSavings = Math.min(gross - percentageSavings, uses * couponCents);
-  return {volume, gross, percentageSavings, extraSavings, payable: gross - percentageSavings - extraSavings};
+  return {percentageSavings, extraSavings, payable: gross - percentageSavings - extraSavings};
+}
+
+function bestTopUp(fullGross, percentage, couponCents, thresholdCents) {
+  // At each full increment the coupon savings per dollar are the same.
+  const gross = fullGross - fullGross % thresholdCents;
+  if (couponCents <= 0 || gross <= 0) return null;
+  return {gross, ...discounts(gross, percentage, couponCents, thresholdCents)};
+}
+
+function renderBest(hasCoupon, result, price, percentage, couponCents, thresholdCents) {
+  get('best').hidden = !hasCoupon;
+  if (!hasCoupon) return;
+  const best = result && bestTopUp(result.gross, percentage, couponCents, thresholdCents);
+  get('best-breakdown').hidden = !best;
+  get('best-gross').textContent = best ? money(best.gross) : '';
+  if (!best) {
+    get('best-detail').textContent = !result ? 'Enter valid prices and coupon amounts.'
+      : couponCents <= 0 ? 'Enter a coupon discount greater than zero.'
+      : 'Your tank has room for less than the ' + money(thresholdCents) + ' needed to use the coupon.';
+    return;
+  }
+  get('best-detail').textContent = 'About ' + litres(best.gross / (price * 100)) + ' L at the pump.';
+  const rate = (best.gross - best.payable) / best.gross;
+  get('best-rate').textContent = rate.toLocaleString('en-SG', {style: 'percent', maximumFractionDigits: 2});
+  get('best-coupon').textContent = money(best.extraSavings);
+  get('best-payable').textContent = money(best.payable);
 }
 
 function render() {
@@ -121,6 +166,7 @@ function render() {
   for (const [id, key] of [['gross','gross'],['percent-saving','percentageSavings'],['extra-saving','extraSavings'],['payable','payable']]) {
     get(id).textContent = result ? money(result[key]) : '—';
   }
+  renderBest(hasCoupon, result, price.valueAsNumber, percentage, couponCents, thresholdCents);
 }
 
 document.querySelector('main').addEventListener('input', render);
