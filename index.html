@@ -22,9 +22,9 @@ h2{font-size:1rem;margin:0 0 13px}
 .row,.ticks,dl div{display:flex;justify-content:space-between;gap:8px}
 output#fuel-value{color:var(--mint);font-weight:750}
 input[type=range]{width:100%;accent-color:var(--mint);height:44px;margin:0}
-.gauge{display:flex;justify-content:space-between;margin:0 8px;text-align:center;color:var(--muted);font-size:clamp(.65rem,2.7vw,.85rem)}
+.gauge{display:flex;justify-content:space-between;margin:0 8px;text-align:center;color:#8da69a;font-size:.65rem;font-weight:400}
 .gauge span{width:0;display:flex;align-items:center;flex-direction:column;white-space:nowrap}
-.gauge span::before{content:"";display:block;width:1px;height:6px;background:var(--muted);margin:0 auto 4px}
+.gauge span::before{content:"";display:block;width:1px;height:3px;background:#60786c;margin:0 auto 3px}
 .ticks{margin-top:6px}
 [hidden]{display:none!important}
 .ticks,.note{font-size:.86rem}
@@ -59,7 +59,7 @@ dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 <label class="field">Pump price (S$/L)<input id="price" type="number" min="0" step="0.01" value="3.30" inputmode="decimal" required></label>
 <fieldset><legend>Percentage discount</legend><div class="choices">
 <label><input type="radio" name="discount" value="14" checked><span>14% off</span></label>
-<label><input type="radio" name="discount" value="21"><span>21% off</span></label>
+<label><input type="radio" name="discount" value="23"><span>23% off</span></label>
 </div></fieldset>
 <fieldset><legend>Have an additional coupon?</legend><div class="choices">
 <label><input type="radio" name="coupon" value="no" checked aria-controls="coupon-settings"><span>No</span></label>
