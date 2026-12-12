@@ -11,16 +11,16 @@
 :root{font-family:system-ui,sans-serif;color:#f1f8f3;background:#111f1b;color-scheme:dark;--mint:#bafa9d;--muted:#aec4b9;--edge:#395248}
 *{box-sizing:border-box}
 body{margin:0}
-main{max-width:920px;margin:auto;padding:clamp(22px,5vw,56px) 18px}
+main{max-width:840px;margin:auto;padding:24px 14px}
 .brand{display:flex;align-items:center;gap:14px}
-.brand img{width:clamp(54px,10vw,83px);height:auto;border-radius:20%;border:1px solid var(--edge)}
-h1{font-size:clamp(2.45rem,7vw,4.5rem);letter-spacing:-.07em;line-height:1;margin:0}
+.brand img{width:50px;height:auto;border-radius:20%;border:1px solid var(--edge)}
+h1{font-size:2.3rem;letter-spacing:-.07em;line-height:1;margin:0}
 header p,.note,.ticks{color:var(--muted)}
-header{margin-bottom:28px}
-.layout{display:grid;grid-template-columns:1.14fr 1fr;gap:16px;align-items:start}
+header{margin-bottom:18px}
+
 section{border:1px solid var(--edge);border-radius:24px;padding:clamp(18px,4vw,29px);background:#192b24}
 h2{font-size:1rem;margin:0 0 13px}
-.row,.ticks,dl div{display:flex;justify-content:space-between;gap:8px}
+.ticks,dl div{display:flex;justify-content:space-between;gap:8px}
 output#fuel-value{color:var(--mint);font-weight:750}
 input[type=range]{width:100%;accent-color:var(--mint);height:44px;margin:0}
 .gauge{display:flex;justify-content:space-between;margin:0 8px;text-align:center;color:#8da69a;font-size:.65rem;font-weight:400}
@@ -30,7 +30,7 @@ input[type=range]{width:100%;accent-color:var(--mint);height:44px;margin:0}
 [hidden]{display:none!important}
 .ticks,.note{font-size:.86rem}
 .field{display:grid;gap:7px;margin-top:20px}
-input[type=number],select{width:100%;background:#12221c;border:1px solid var(--edge);border-radius:11px;color:inherit;padding:10px 12px;font:inherit;font-size:16px;min-height:44px}
+input[type=number]{width:100%;background:#12221c;border:1px solid var(--edge);border-radius:11px;color:inherit;padding:10px 12px;font:inherit;font-size:16px;min-height:44px}
 fieldset{border:0;margin:20px 0 0;padding:0;min-width:0}
 legend{padding:0;margin-bottom:8px}
 .choices,.extra{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -40,82 +40,67 @@ legend{padding:0;margin-bottom:8px}
 .choices input:checked+span{background:var(--mint);color:#182719;font-weight:750}
 :focus-visible,.choices input:focus-visible+span{outline:2px solid var(--mint);outline-offset:3px}
 .estimates{display:grid;gap:16px}
-.best .amount{color:var(--mint)}
-.best p{margin:9px 0 0;color:var(--muted);font-size:.94rem}
+
+
 .total{background:var(--mint);color:#172719;border-color:transparent}
 .amount{display:block;font-weight:800;font-size:clamp(2.5rem,7vw,4.25rem);letter-spacing:-.08em;line-height:1.05;overflow-wrap:anywhere}
 .total p{margin:9px 0 0}
 dl{margin:22px 0 0;font-size:.94rem}
 dl div{border-top:1px solid #729766;padding:10px 0}
 dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
-@media(max-width:640px){.layout{grid-template-columns:1fr}.estimates{order:-1}header{margin-bottom:18px}}
+ 
+.inputs .field{margin:0;min-width:0;font-size:.9rem}
+.inputs .extra{align-items:end}
+.coupons{display:flex;flex-wrap:wrap;gap:8px}
+.coupons label{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.9rem;padding:10px;border:1px solid var(--edge);border-radius:11px;min-height:44px}
+.coupons label:has(:checked){border-color:var(--mint);color:var(--mint)}
+input[type=checkbox]{margin:0;accent-color:var(--mint);width:18px;height:18px}
+#coupon-custom{margin-top:12px}
+.note{margin:10px 0 0;line-height:1.4}
+.estimates{margin:16px 0}
+.estimates section:only-child{grid-column:1/-1}
+.estimates section:not(.total) .amount{color:var(--mint)}
+section p{margin:9px 0 0}
+#custom .field{margin:0}
+@media(min-width:740px){.estimates{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.coupons label{flex:1 0 auto;font-size:.83rem}.amount{font-size:2.8rem}}
 </style>
 </head>
 <body>
 <main>
-<header><div class="brand"><img src="data:image/webp;base64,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" width="192" height="192" alt=""><h1>PumpMath</h1></div><p>Know what to ask for at the pump and what you’ll pay.</p></header>
-<div class="layout">
-<section aria-label="Fuel and discounts">
-<div class="row"><h2><label for="fuel">Fuel currently in tank</label></h2><output id="fuel-value" for="fuel fuel-percent">30 L</output></div>
-<input id="fuel" type="range" min="0" max="100" step="1" value="50">
+<header><div class="brand"><img src="data:image/webp;base64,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" width="192" height="192" alt=""><h1>PumpMath</h1></div></header>
+<section class="inputs" aria-label="Fuel and discounts">
+<div class="extra">
+<label class="field">Fuel price (S$/L)<input id="price" type="number" min="0.01" step="0.01" value="3.56" inputmode="decimal" required></label>
+<label class="field">Fuel in tank (%)<input id="fuel-percent" type="number" min="0" max="100" step="1" value="50" inputmode="numeric" required></label>
+</div>
+<input id="fuel" aria-label="Fuel in tank (%)" type="range" min="0" max="100" step="1" value="50">
 <div class="gauge" aria-label="Tank percentages"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
-<div class="ticks"><span>Empty · 0 L</span><span>Full · 59 L</span></div>
-<label class="field">Fuel currently in tank (%)<input id="fuel-percent" type="number" min="0" max="100" step="0.01" value="50" inputmode="decimal" required></label>
-<label class="field">Pump price (S$/L)<input id="price" type="number" min="0" step="0.01" value="3.56" inputmode="decimal" required></label>
+<div class="ticks"><span>Empty</span><output id="fuel-value" for="fuel fuel-percent"></output><span>Full</span></div>
 <fieldset><legend>Brand discount</legend><div class="choices">
 <label><input type="radio" name="discount" value="14" checked><span>14% off</span></label>
 <label><input type="radio" name="discount" value="23"><span>23% off</span></label>
 </div></fieldset>
-<fieldset><legend>Have an additional coupon?</legend><div class="choices">
-<label><input type="radio" name="coupon" value="no" checked aria-controls="coupon-settings"><span>No</span></label>
-<label><input type="radio" name="coupon" value="yes" aria-controls="coupon-settings"><span>Yes</span></label>
-</div></fieldset>
-<div id="coupon-settings" hidden>
-<label class="field">Coupon<select id="coupon-type"><option value="default">S$4 off every S$60</option><option value="five-off-seventy">S$5 off every S$70</option><option value="custom">Custom coupon</option></select></label>
+<fieldset>
+<legend>Which coupons do you have?</legend>
+<div class="coupons">
+<label><input type="checkbox" id="four">S$4 off every S$60</label>
+<label><input type="checkbox" id="five">S$5 off every S$70</label>
+<label><input type="checkbox" id="other" aria-controls="coupon-custom">Custom coupon</label>
+</div>
 <div class="extra" id="coupon-custom" hidden>
-<label class="field">Discount (S$)<input id="extra" type="number" min="0" step="0.01" value="4" inputmode="decimal" required></label>
+<label class="field">Discount (S$)<input id="extra" type="number" min="0.01" step="0.01" value="4" inputmode="decimal" required></label>
 <label class="field">For every (S$)<input id="basis" type="number" min="0.01" step="0.01" value="60" inputmode="decimal" required></label>
 </div>
-<p class="note">The coupon applies once for each full spending increment, based on the pump total before discounts.</p>
-</div>
+<p class="note">Select all that apply. Each estimate uses one coupon type, repeated for every qualifying amount before discounts.</p>
+</fieldset>
 </section>
-<div class="estimates">
-<section class="total" aria-label="Top-up estimate" aria-live="polite">
-<h2>Ask for at the pump</h2>
-<output class="amount" id="gross"></output>
-<p id="volume"></p>
-<dl>
-<div><dt>Brand savings</dt><dd id="percent-saving"></dd></div>
-<div><dt>Coupon savings</dt><dd id="extra-saving"></dd></div>
-<div><dt><strong>Estimated amount payable</strong></dt><dd><strong id="payable"></strong></dd></div>
-</dl>
+<div class="estimates" id="results" aria-live="polite"></div>
+<section id="custom">
+<label class="field">Try a different pump amount (S$)
+<input id="pump-amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 70"></label>
+<div id="comparison" aria-live="polite"></div>
 </section>
-<section aria-labelledby="custom-pump-title">
-<h2 id="custom-pump-title">Choose your own pump amount</h2>
-<label class="field">Amount to ask for at the pump (S$)
-  <input id="pump-amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 70">
-</label>
-<p class="note" id="pump-amount-note" role="status" hidden></p>
-<dl id="pump-amount-results" aria-live="polite" hidden>
-<div><dt>Brand savings</dt><dd id="pump-brand-savings"></dd></div>
-<div><dt>Coupon savings</dt><dd id="pump-coupon-savings"></dd></div>
-<div><dt>Total savings</dt><dd id="pump-total-savings"></dd></div>
-<div><dt><strong>Estimated amount payable</strong></dt><dd><strong id="pump-payable"></strong></dd></div>
-<div><dt>Fuel in tank after filling</dt><dd id="pump-fuel-after"></dd></div>
-</dl>
-</section>
-<section class="best" id="best" aria-label="Best discount top-up" aria-live="polite" hidden>
-<h2>Top-up for the best discount rate</h2>
-<output class="amount" id="best-gross"></output>
-<p id="best-detail"></p>
-<dl id="best-breakdown" hidden>
-<div><dt>Combined discount</dt><dd id="best-rate"></dd></div>
-<div><dt>Coupon savings</dt><dd id="best-coupon"></dd></div>
-<div><dt><strong>Estimated amount payable</strong></dt><dd><strong id="best-payable"></strong></dd></div>
-</dl>
-</section>
-</div>
-</div>
 </main>
 <script>
 const get = id => document.getElementById(id);
@@ -124,12 +109,6 @@ const money = value => 'S$' + (value / 100).toLocaleString('en-SG', {
 });
 const litres = value => value.toLocaleString('en-SG', {maximumFractionDigits: 2});
 
-function estimate(currentFuel, price, percentage, couponCents, thresholdCents) {
-  const volume = 59 - currentFuel;
-  const gross = Math.round(volume * price * 100);
-  return {volume, gross, ...discounts(gross, percentage, couponCents, thresholdCents)};
-}
-
 function discounts(gross, percentage, couponCents, thresholdCents) {
   const percentageSavings = Math.round(gross * percentage / 100);
   const uses = Math.floor(gross / thresholdCents);
@@ -137,93 +116,85 @@ function discounts(gross, percentage, couponCents, thresholdCents) {
   return {percentageSavings, extraSavings, payable: gross - percentageSavings - extraSavings};
 }
 
-function bestTopUp(fullGross, percentage, couponCents, thresholdCents) {
-  // At each full increment the coupon savings per dollar are the same.
-  const gross = fullGross - fullGross % thresholdCents;
-  if (couponCents <= 0 || gross <= 0) return null;
-  return {gross, ...discounts(gross, percentage, couponCents, thresholdCents)};
+
+function quote(gross, percentage, coupons) {
+  let best = {gross, ...discounts(gross, percentage, 0, 1)};
+  for (const coupon of coupons) {
+    const offer = discounts(gross, percentage, coupon.discount, coupon.threshold);
+    if (offer.payable < best.payable) best = {gross, coupon, ...offer};
+  }
+  return best;
 }
 
-function renderBest(hasCoupon, result, price, percentage, couponCents, thresholdCents) {
-  get('best').hidden = !hasCoupon;
-  if (!hasCoupon) return;
-  const best = result && bestTopUp(result.gross, percentage, couponCents, thresholdCents);
-  get('best-breakdown').hidden = !best;
-  get('best-gross').textContent = best ? money(best.gross) : '';
-  if (!best) {
-    get('best-detail').textContent = !result ? 'Enter a valid fuel level, price and coupon amount.'
-      : couponCents <= 0 ? 'Enter a coupon discount greater than zero.'
-      : 'Your tank has room for less than the ' + money(thresholdCents) + ' needed to use the coupon.';
-    return;
+function bestRate(full, percentage, coupons) {
+  let best = full;
+  for (const coupon of coupons) {
+    const gross = full.gross - full.gross % coupon.threshold;
+    if (!gross) continue;
+    const candidate = quote(gross, percentage, coupons);
+    const difference = best.payable * gross - candidate.payable * best.gross;
+    if (difference > 0 || (difference === 0 && gross > best.gross)) best = candidate;
   }
-  get('best-detail').textContent = 'About ' + litres(best.gross / (price * 100)) + ' L at the pump.';
-  const rate = (best.gross - best.payable) / best.gross;
-  get('best-rate').textContent = rate.toLocaleString('en-SG', {style: 'percent', maximumFractionDigits: 2});
-  get('best-coupon').textContent = money(best.extraSavings);
-  get('best-payable').textContent = money(best.payable);
+  return best;
 }
 
-function customTopUp(requested, fullTank, price, percentage, couponCents, thresholdCents) {
-  const gross = Math.min(requested, fullTank.gross);
-  const added = gross === fullTank.gross && requested > 0 ? fullTank.volume : gross / (price * 100);
-  const fuelAfter = Math.min(59, 59 - fullTank.volume + added);
-  return {gross, fuelAfter, ...discounts(gross, percentage, couponCents, thresholdCents)};
-}
-
-function renderCustom(fullTank, price, percentage, couponCents, thresholdCents) {
-  const input = get('pump-amount');
-  const note = get('pump-amount-note');
-  const hasAmount = input.value !== '' || input.validity.badInput;
-  const valid = hasAmount && input.validity.valid && fullTank && price > 0;
-  get('pump-amount-results').hidden = !valid;
-  note.hidden = !hasAmount || Boolean(valid);
-  if (!valid) {
-    note.textContent = 'Enter a valid pump amount, fuel level, price and any applicable coupon amounts.';
-    return;
-  }
-
-  const requested = Math.round(input.valueAsNumber * 100);
-  const topUp = customTopUp(requested, fullTank, price, percentage, couponCents, thresholdCents);
-  const savings = topUp.gross - topUp.payable;
-  const rate = topUp.gross ? savings / topUp.gross : 0;
-  const formatRate = value => value.toLocaleString('en-SG', {style: 'percent', maximumFractionDigits: 2});
-  if (requested > topUp.gross) {
-    note.hidden = false;
-    note.textContent = 'Your tank can take about ' + money(topUp.gross) + ' of fuel. The estimate uses that amount.';
-  }
-  get('pump-brand-savings').textContent = money(topUp.percentageSavings) + ' (' + percentage + '%)';
-  get('pump-coupon-savings').textContent = money(topUp.extraSavings);
-  get('pump-total-savings').textContent = money(savings) + ' (' + formatRate(rate) + ')';
-  get('pump-payable').textContent = money(topUp.payable);
-  get('pump-fuel-after').textContent = litres(topUp.fuelAfter) + ' L (' + formatRate(topUp.fuelAfter / 59) + ')';
+function breakdown(offer, percentage, current, price, fullGross) {
+  const {gross, coupon, percentageSavings, extraSavings, payable} = offer;
+  const added = gross === fullGross ? 59 - current : gross / price;
+  const saved = gross - payable;
+  const rate = gross ? saved / gross : 0;
+  const couponName = coupon ? 'Use ' + money(coupon.discount) + ' off every ' + money(coupon.threshold) : '';
+  return `<p>${litres(added)} L added · ${litres(current + added)} L in tank (${Math.round((current + added) / 59 * 100)}%)</p>
+    ${coupon ? '<p><strong>' + couponName + '</strong></p>' : ''}
+    <dl>
+      <div><dt>Brand savings</dt><dd>${money(percentageSavings)} (${percentage}%)</dd></div>
+      <div><dt>Coupon savings</dt><dd>${money(extraSavings)}</dd></div>
+      <div><dt>Total savings</dt><dd>${money(saved)} (${litres(rate * 100)}%)</dd></div>
+      <div><dt><strong>You pay</strong></dt><dd><strong>${money(payable)}</strong></dd></div>
+    </dl>`;
 }
 
 function render() {
-  const fuelPercent = get('fuel-percent');
-  const validFuel = fuelPercent.validity.valid;
-  const currentFuel = 59 * fuelPercent.valueAsNumber / 100;
-  const [price, extra, basis] = ['price', 'extra', 'basis'].map(get);
-  const percentage = Number(document.querySelector('input[name="discount"]:checked').value);
-  const hasCoupon = document.querySelector('input[name="coupon"]:checked').value === 'yes';
-  const couponType = get('coupon-type').value;
-  const custom = hasCoupon && couponType === 'custom';
-  get('coupon-settings').hidden = !hasCoupon;
+  const field = get('fuel-percent');
+  const current = 59 * field.valueAsNumber / 100;
+  get('fuel-value').textContent = field.validity.valid ? Math.round(current) + ' of 59 L' : '—';
+  get('fuel').setAttribute('aria-valuetext', get('fuel').value + '% full');
+  const custom = get('other').checked;
   get('coupon-custom').hidden = !custom;
-  get('fuel-value').textContent = validFuel ? Math.round(currentFuel) + ' L' : '—';
-  get('fuel').setAttribute('aria-valuetext', litres(get('fuel').valueAsNumber) + '% full');
-  get('volume').textContent = validFuel ? litres(59 - currentFuel) + ' L to reach a full tank' : 'Enter a fuel level from 0% to 100%.';
-  const inputs = custom ? [price, extra, basis] : [price];
-  const valid = validFuel && inputs.every(input => input.validity.valid && Number.isFinite(input.valueAsNumber));
-  const preset = couponType === 'five-off-seventy' ? {discount: 500, threshold: 7000} : {discount: 400, threshold: 6000};
-  const couponCents = custom ? Math.round(extra.valueAsNumber * 100) : hasCoupon ? preset.discount : 0;
-  const thresholdCents = custom ? Math.round(basis.valueAsNumber * 100) : preset.threshold;
-  const result = valid && estimate(currentFuel, price.valueAsNumber, percentage, couponCents, thresholdCents);
-  for (const [id, key] of [['gross','gross'],['extra-saving','extraSavings'],['payable','payable']]) {
-    get(id).textContent = result ? money(result[key]) : '—';
+  const inputs = [field, get('price')];
+  if (custom) inputs.push(get('extra'), get('basis'));
+  const results = get('results');
+  const comparison = get('comparison');
+  comparison.replaceChildren();
+  const cents = input => Math.round(input.valueAsNumber * 100);
+  if (inputs.some(input => !input.validity.valid || !Number.isSafeInteger(cents(input)))) {
+    results.textContent = 'Check the fuel level (0–100%), price and any custom coupon amounts.';
+    return;
   }
-  get('percent-saving').textContent = result ? money(result.percentageSavings) + ' (' + percentage + '%)' : '—';
-  renderBest(hasCoupon, result, price.valueAsNumber, percentage, couponCents, thresholdCents);
-  renderCustom(result, price.valueAsNumber, percentage, couponCents, thresholdCents);
+  const coupons = [];
+  if (get('four').checked) coupons.push({discount:400, threshold:6000});
+  if (get('five').checked) coupons.push({discount:500, threshold:7000});
+  if (custom) coupons.push({discount:cents(get('extra')), threshold:cents(get('basis'))});
+  const percentage = Number(document.querySelector('input[name="discount"]:checked').value);
+  const price = cents(get('price'));
+  const full = quote(Math.round((59 - current) * price), percentage, coupons);
+  const best = bestRate(full, percentage, coupons);
+  const details = offer => breakdown(offer, percentage, current, price, full.gross);
+  const separate = best.gross !== full.gross;
+  const title = separate ? 'Best discount rate' : full.coupon ? 'Full tank · best discount rate' : 'Fill the tank';
+  const note = coupons.length && !full.coupon ? '<p>No selected coupon fits this fill.</p>' : '';
+  results.innerHTML = full.gross === 0 ? '<section>Your tank is full.</section>' :
+    `<section class="total"><h2>${title}</h2><output class="amount">${money(best.gross)}</output>${note}${details(best)}</section>` +
+    (separate ? `<section><h2>Fill the tank</h2><output class="amount">${money(full.gross)}</output>${details(full)}</section>` : '');
+
+  const amount = get('pump-amount');
+  if (!amount.validity.valid) {
+    comparison.textContent = 'Enter a non-negative amount with up to two decimal places.';
+  } else if (amount.value !== '') {
+    const requested = cents(amount);
+    const limit = requested > full.gross ? '<p>Limited to ' + money(full.gross) + ' to fill the tank.</p>' : '';
+    comparison.innerHTML = limit + details(quote(Math.min(requested, full.gross), percentage, coupons));
+  }
 }
 
 document.querySelector('main').addEventListener('input', event => {
