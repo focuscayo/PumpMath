@@ -64,6 +64,15 @@ section p{margin:9px 0 0}
 #custom .field{margin:0}
 @media(min-width:740px){.estimates{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){.coupons label{flex:1 0 auto;font-size:.83rem}.amount{font-size:2.8rem}}
+.reference{margin:16px 0;padding:14px 0;border-block:1px solid var(--edge)}
+.reference summary{cursor:pointer;color:var(--mint);font-weight:600}
+.price-controls,#prices{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.reference button,.reference select{background:#12221c;color:inherit;font:inherit;border:1px solid var(--edge);border-radius:10px;min-height:44px;padding:8px 10px;cursor:pointer}
+.reference select{flex:1}
+#prices button{flex:1 0 82px;font-size:.85rem;color:var(--muted)}
+#prices strong{display:block;font-size:1rem;color:var(--mint);margin-top:3px}
+.reference button:disabled{opacity:.55;cursor:default}
+.reference a{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -77,6 +86,18 @@ section p{margin:9px 0 0}
 <input id="fuel" aria-label="Fuel in tank (%)" type="range" min="0" max="100" step="1" value="50">
 <div class="gauge" aria-label="Tank percentages"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
 <div class="ticks"><span>Empty</span><output id="fuel-value" for="fuel fuel-percent"></output><span>Full</span></div>
+<details class="reference" id="reference">
+<summary>Compare pump prices</summary>
+<div class="price-controls">
+<select aria-label="Fuel grade" id="grade">
+<option>92</option><option selected>95</option><option>98</option><option>Premium</option><option>Diesel</option>
+</select>
+<button type="button" id="refresh">Refresh prices</button>
+</div>
+<div id="prices"></div>
+<p class="note"><a href="https://www.motorist.sg/petrol-prices" target="_blank" rel="noopener">Motorist</a> · <span id="checked" role="status"></span></p>
+<p class="note" id="selection" role="status">Tap a price to use it in the calculator.</p>
+</details>
 <fieldset><legend>Brand discount</legend><div class="choices">
 <label><input type="radio" name="discount" value="14" checked><span>14% off</span></label>
 <label><input type="radio" name="discount" value="23"><span>23% off</span></label>
@@ -205,6 +226,70 @@ document.querySelector('main').addEventListener('input', event => {
   render();
 });
 render();
+
+let referenceData;
+const grade = get('grade');
+const refresh = get('refresh');
+const priceList = get('prices');
+const selection = get('selection');
+
+function showPrices() {
+  priceList.replaceChildren();
+  if (!referenceData) return;
+  for (const brand of ['Esso', 'Shell', 'SPC', 'Caltex', 'Sinopec']) {
+    const price = referenceData.prices[grade.value]?.[brand];
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = brand;
+    const label = document.createElement('strong');
+    label.textContent = price ? 'S$' + price : '—';
+    button.append(label);
+    button.disabled = !price;
+    button.addEventListener('click', () => {
+      get('price').value = price;
+      selection.textContent = 'Using ' + brand + ' ' + grade.value + ' at S$' + price + '/L.';
+      render();
+    });
+    priceList.append(button);
+  }
+}
+
+async function refreshPrices() {
+  if (refresh.disabled) return;
+  refresh.disabled = true;
+  const status = get('checked');
+  status.textContent = 'Checking prices…';
+  try {
+    const response = await fetch('https://pumpmath-ruby.vercel.app/api/prices', {
+      cache: 'no-store', signal: AbortSignal.timeout(15000)
+    });
+    if (!response.ok) throw new Error();
+    const data = await response.json();
+    if (!data.prices?.['95']?.Esso || !Number.isFinite(Date.parse(data.checkedAt))) throw new Error();
+    referenceData = data;
+    showPrices();
+    status.textContent = '';
+  } catch {
+    status.textContent = referenceData ? 'Refresh failed. Showing earlier prices. ' : 'Prices unavailable. Try again or enter a price manually.';
+  } finally {
+    refresh.disabled = false;
+    if (referenceData) {
+      const time = new Date(referenceData.checkedAt).toLocaleString('en-SG', {
+        dateStyle:'medium', timeStyle:'short', timeZone:'Asia/Singapore'
+      });
+      status.textContent += 'Checked ' + time + ' SGT';
+    }
+  }
+}
+
+get('reference').addEventListener('toggle', event => {
+  if (event.target.open && !referenceData) refreshPrices();
+});
+refresh.addEventListener('click', refreshPrices);
+grade.addEventListener('change', showPrices);
+get('price').addEventListener('input', () => {
+  selection.textContent = 'Tap a price to use it in the calculator.';
+});
 </script>
 </body>
 </html>
