@@ -65,18 +65,30 @@ section p{margin:9px 0 0}
 @media(min-width:740px){.estimates{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){.coupons label{flex:1 0 auto;font-size:.83rem}.amount{font-size:2.8rem}}
 .reference{margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--edge)}
-.tank-row,.manual-row{display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:16px;align-items:center}
-.manual-row{margin-top:12px;font-size:.9rem}
+.tank-row{display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:16px;align-items:center}
+
 .tank-label{display:flex;justify-content:space-between}
 .track{min-width:0;padding:0 5px}
-.tank-row input[type=number],.manual-row input{text-align:center}
+.tank-row input[type=number]{text-align:center}
 #prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 @media(min-width:690px){#prices{grid-template-columns:repeat(6,minmax(0,1fr))}}
 #prices button[aria-pressed=true]{background:var(--mint);color:#172719}
 #prices button[aria-pressed=true] strong{color:inherit}
-.price-controls{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.price-controls{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.price-controls h2{margin:0}
+.reference #refresh{display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;border:0;color:var(--mint);font-size:1.55rem}
+#refresh:disabled span{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#manual{display:grid;align-content:center;text-align:center;cursor:text;padding:8px 3px;font-size:.85rem;color:var(--muted);background:#12221c;border:1px solid var(--edge);border-radius:10px}
+#manual.active{background:var(--mint);color:#172719}
+#manual span{display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:700;margin-top:3px;color:var(--mint)}
+#manual.active span{color:inherit}
+#manual input{appearance:textfield;min-height:0;width:4.3ch;padding:0;border:0;background:transparent;color:inherit;font:inherit;border-radius:0}
+#manual input::-webkit-inner-spin-button,#manual input::-webkit-outer-spin-button{appearance:none}
+#manual:focus-within{outline:2px solid var(--mint);outline-offset:2px}
+#manual input:focus{outline:none}
 .reference button,.reference select{background:#12221c;color:inherit;font:inherit;border:1px solid var(--edge);border-radius:10px;min-height:44px;padding:8px 10px;cursor:pointer}
-.reference select{flex:1}
+.reference select{margin-left:auto}
 #prices button{padding:8px 3px;font-size:.85rem;color:var(--muted)}
 #prices strong{display:block;font-size:1rem;color:var(--mint);margin-top:3px}
 .reference button:disabled{opacity:.55;cursor:default}
@@ -88,16 +100,17 @@ section p{margin:9px 0 0}
 <header><div class="brand"><img src="data:image/webp;base64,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" width="192" height="192" alt=""><h1>PumpMath</h1></div></header>
 <section class="inputs" aria-label="Fuel and discounts">
 <div class="reference">
-<h2>Fuel price (S$/L)</h2>
 <div class="price-controls">
+<h2>Fuel price (S$/L)</h2>
+<button type="button" id="refresh" aria-label="Refresh prices" title="Refresh prices"><span aria-hidden="true">↻</span></button>
 <select aria-label="Fuel grade" id="grade">
 <option>92</option><option selected>95</option><option>98</option><option>Premium</option><option>Diesel</option>
 </select>
-<button type="button" id="refresh">Refresh prices</button>
 </div>
-<div id="prices"></div>
+<div id="prices">
+<label id="manual">Manual<span>S$<input aria-label="Manual price per litre" id="price" type="number" min="0.01" step="0.01" value="3.56" inputmode="decimal" required></span></label>
+</div>
 <p class="note"><a href="https://www.motorist.sg/petrol-prices" target="_blank" rel="noopener">Motorist</a> · <span id="checked" role="status"></span></p>
-<label class="manual-row" id="manual-row">Manual price (S$/L)<input id="price" type="number" min="0.01" step="0.01" value="3.56" inputmode="decimal" required></label>
 <p class="note" id="selection" role="status" hidden></p>
 </div>
 <div class="tank-label"><label for="fuel-percent">Fuel in tank (%)</label><output id="fuel-value" for="fuel fuel-percent"></output></div>
@@ -246,22 +259,20 @@ const priceList = get('prices');
 const selection = get('selection');
 
 function updateSelection() {
-  get('manual-row').hidden = Boolean(chosen);
+  get('manual').classList.toggle('active', !chosen);
   selection.hidden = !chosen;
   if (chosen) selection.textContent = 'Using ' + chosen.brand + ' ' + chosen.grade + ' at S$' + chosen.price + '/L.';
-  for (const button of priceList.children) {
-    const selected = chosen
-      ? button.dataset.brand === chosen.brand && grade.value === chosen.grade && button.dataset.price === chosen.price
-      : button.dataset.brand === 'Manual';
-    button.setAttribute('aria-pressed', String(selected));
+  for (const button of priceList.querySelectorAll("button")) {
+    const selected = chosen && button.dataset.brand === chosen.brand &&
+      grade.value === chosen.grade && button.dataset.price === chosen.price;
+    button.setAttribute('aria-pressed', String(Boolean(selected)));
   }
 }
 
 function showPrices() {
-  priceList.replaceChildren();
-  for (const brand of ['Manual', 'Esso', 'Shell', 'SPC', 'Caltex', 'Sinopec']) {
-    const manual = brand === 'Manual';
-    const price = manual ? get('price').value : referenceData?.prices[grade.value]?.[brand];
+  priceList.querySelectorAll("button").forEach(button => button.remove());
+  for (const brand of ['Esso', 'Shell', 'SPC', 'Caltex', 'Sinopec']) {
+    const price = referenceData?.prices[grade.value]?.[brand];
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.brand = brand;
@@ -270,13 +281,13 @@ function showPrices() {
     const label = document.createElement('strong');
     label.textContent = price ? 'S$' + Number(price).toFixed(2) : '—';
     button.append(label);
-    button.disabled = !manual && !price;
+    button.disabled = !price;
     button.addEventListener('click', () => {
-      chosen = manual ? null : {brand, price, grade: grade.value};
+      chosen = {brand, price, grade: grade.value};
       updateSelection();
       render();
     });
-    priceList.append(button);
+    priceList.insertBefore(button, get('manual'));
   }
   updateSelection();
 }
@@ -311,7 +322,16 @@ async function refreshPrices() {
 
 refresh.addEventListener('click', refreshPrices);
 grade.addEventListener('change', showPrices);
-get('price').addEventListener('input', showPrices);
+const manualPrice = get('price');
+manualPrice.addEventListener('focus', () => {
+  chosen = null;
+  updateSelection();
+  render();
+  manualPrice.select();
+});
+manualPrice.addEventListener('blur', () => {
+  if (manualPrice.validity.valid) manualPrice.value = manualPrice.valueAsNumber.toFixed(2);
+});
 showPrices();
 refreshPrices();
 </script>
