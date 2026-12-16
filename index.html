@@ -34,9 +34,11 @@ input[type=number]{width:100%;background:#12221c;border:1px solid var(--edge);bo
 fieldset{border:0;margin:20px 0 0;padding:0;min-width:0}
 legend{padding:0;margin-bottom:8px}
 .choices,.extra{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:.92rem}
+#brand-custom{margin-top:10px}
 .choices label{position:relative;cursor:pointer}
 .choices input{position:absolute;opacity:0}
-.choices span{display:block;text-align:center;padding:10px;border:1px solid var(--edge);border-radius:11px}
+.choices span{display:block;text-align:center;padding:11px 2px;border:1px solid var(--edge);border-radius:11px}
 .choices input:checked+span{background:var(--mint);color:#182719;font-weight:750}
 :focus-visible,.choices input:focus-visible+span{outline:2px solid var(--mint);outline-offset:3px}
 .estimates{display:grid;gap:16px}
@@ -124,7 +126,11 @@ section p{margin:9px 0 0}
 <fieldset><legend>Brand discount</legend><div class="choices">
 <label><input type="radio" name="discount" value="14" checked><span>14% off</span></label>
 <label><input type="radio" name="discount" value="23"><span>23% off</span></label>
-</div></fieldset>
+<label><input type="radio" name="discount" value="custom" aria-controls="brand-custom"><span>Custom</span></label>
+</div>
+<label class="field" id="brand-custom" hidden>Brand discount (%)
+<input id="brand-rate" type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="e.g. 18.5" required></label>
+</fieldset>
 <fieldset>
 <legend>Which coupons do you have?</legend>
 <div class="coupons">
@@ -154,7 +160,7 @@ const money = value => 'S$' + (value / 100).toLocaleString('en-SG', {
 const litres = value => value.toLocaleString('en-SG', {maximumFractionDigits: 2});
 
 function discounts(gross, percentage, couponCents, thresholdCents) {
-  const percentageSavings = Math.round(gross * percentage / 100);
+  const percentageSavings = Math.round(gross * Math.round(percentage * 100) / 10000);
   const uses = Math.floor(gross / thresholdCents);
   const extraSavings = Math.min(gross - percentageSavings, uses * couponCents);
   return {percentageSavings, extraSavings, payable: gross - percentageSavings - extraSavings};
@@ -211,6 +217,14 @@ function render() {
   const results = get('results');
   const comparison = get('comparison');
   comparison.replaceChildren();
+  const discount = document.querySelector('input[name="discount"]:checked').value;
+  const rate = get('brand-rate');
+  get('brand-custom').hidden = discount !== 'custom';
+  if (discount === 'custom' && !rate.validity.valid) {
+    results.textContent = 'Enter a brand discount from 0% to 100% with up to two decimal places.';
+    return;
+  }
+  const percentage = discount === 'custom' ? rate.valueAsNumber : Number(discount);
   const cents = input => Math.round(input.valueAsNumber * 100);
   if (inputs.some(input => !input.validity.valid || !Number.isSafeInteger(cents(input)))) {
     results.textContent = 'Check the fuel level (0–100%), price and any custom coupon amounts.';
@@ -220,14 +234,14 @@ function render() {
   if (get('four').checked) coupons.push({discount:400, threshold:6000});
   if (get('five').checked) coupons.push({discount:500, threshold:7000});
   if (custom) coupons.push({discount:cents(get('extra')), threshold:cents(get('basis'))});
-  const percentage = Number(document.querySelector('input[name="discount"]:checked').value);
+
   const price = chosen ? Math.round(Number(chosen.price) * 100) : cents(get('price'));
   const full = quote(Math.round((59 - current) * price), percentage, coupons);
   const best = bestRate(full, percentage, coupons);
   const details = offer => breakdown(offer, percentage, current, price, full.gross);
   const separate = best.gross !== full.gross;
   const title = separate ? 'Best discount rate' : full.coupon ? 'Full tank · best discount rate' : 'Fill the tank';
-  const note = coupons.length && !full.coupon ? '<p>No selected coupon fits this fill.</p>' : '';
+  const note = coupons.length && percentage < 100 && !full.coupon ? '<p>No selected coupon fits this fill.</p>' : '';
   results.innerHTML = full.gross === 0 ? '<section>Your tank is full.</section>' :
     `<section class="total"><h2>${title}</h2><output class="amount">${money(best.gross)}</output>${note}${details(best)}</section>` +
     (separate ? `<section><h2>Fill the tank</h2><output class="amount">${money(full.gross)}</output>${details(full)}</section>` : '');
