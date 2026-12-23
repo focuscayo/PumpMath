@@ -172,6 +172,10 @@ section{padding:18px;border-radius:19px}
 <option value="Sinopec">Sinopec · enter rate</option>
 <option value="other">Other · enter rate</option>
 </select></label>
+<div id="special" class="coupons" style="margin-top:12px" hidden>
+<label><input type="checkbox" id="member-day">23% off for all members</label>
+<label id="stack-label" hidden><input type="checkbox" id="stack">Coupons also accepted</label>
+</div>
 <p class="note" id="programme-info"></p>
 <div id="manual-discount">
 <fieldset><legend>Brand discount</legend><div class="choices">
@@ -183,7 +187,7 @@ section{padding:18px;border-radius:19px}
 <input id="brand-rate" type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="e.g. 18.5" required></label>
 </fieldset>
 </div>
-<fieldset>
+<fieldset id="coupon-list">
 <legend>Which coupons do you have?</legend>
 <div class="coupons">
 <label><input type="checkbox" id="four">S$4 off every S$60</label>
@@ -296,7 +300,7 @@ cards.forEach(([name],i) => {
     <label class="field">Miles / S$ (MPD)<input id="earn${i}" type="number" min="0" max="100" step="0.01" inputmode="decimal" required></label></div>`);
 });
 get('card5').checked = true;
-function walletState(manual) {
+function walletState(manual, promo) {
   const brand = programme.value;
   const fuel = chosen?.grade || get('grade').value;
   const preset = programmes[brand];
@@ -306,6 +310,7 @@ function walletState(manual) {
   context = key;
   get('manual-discount').hidden = base !== null && !!preset;
   get('programme-info').innerHTML = fuel==='Diesel' ? 'Diesel selected. Enter the applicable combined rate.' : preset ? preset[1] + (preset[2] ? ' <a href="'+preset[2]+'">Terms</a>' : '') : 'Use your combined rate below. You can adjust it for each card.';
+  if (promo) get('programme-info').textContent = '23% replaces the usual membership and card discounts. Only enable coupons if the offer allows them.';
   const active = [];
   const lady = get('card5').checked;
   get('category').hidden = get('cap').hidden = !lady;
@@ -335,10 +340,11 @@ function walletState(manual) {
     row.hidden = !selected;
     if (!selected) return;
     if (edits.get(id)?.off == null && !changed && off.valueAsNumber!==rate) off.value=Number.isFinite(rate)?rate:'';
-    active.push({name,block,rate:off.valueAsNumber,earn:earn.valueAsNumber,valid:off.validity.valid && earn.validity.valid});
+    off.parentElement.hidden = promo;
+    active.push({name,block,rate:promo ? 23 : off.valueAsNumber,earn:earn.valueAsNumber,valid:(promo || off.validity.valid) && earn.validity.valid});
   });
   get('valuation').hidden = !active.length;
-  return {active,base:base ?? manual,manual:!preset || base===null};
+  return {active,base:promo ? 23 : base ?? manual,manual:!preset || base===null};
 }
 function rankCards(gross,active,coupons,value) {
   return active.map(card => {
@@ -361,12 +367,24 @@ function cardSummary(ranked, value) {
     <aside class="metrics">${rewardMetrics(c,value)}</aside></div>`).join('')+'</div>';
 }
 
+let promoContext = '';
 function render() {
   const field = get('fuel-percent');
   const current = 59 * field.valueAsNumber / 100;
   get('fuel-value').textContent = field.validity.valid ? Math.round(current) + ' of 59 L' : '—';
   get('fuel').setAttribute('aria-valuetext', get('fuel').value + '% full');
-  const custom = get('other').checked;
+  const fuelGrade = chosen?.grade || get('grade').value;
+  const eligible = ['Esso','Shell'].includes(programme.value) && fuelGrade !== 'Diesel';
+  const nextContext = programme.value + '/' + fuelGrade;
+  if (nextContext !== promoContext) get('member-day').checked = false;
+  promoContext = nextContext;
+  get('special').hidden = !eligible;
+  const promo = eligible && get('member-day').checked;
+  if (!promo) get('stack').checked = false;
+  get('stack-label').hidden = !promo;
+  const allowCoupons = !promo || get('stack').checked;
+  get('coupon-list').hidden = !allowCoupons;
+  const custom = allowCoupons && get('other').checked;
   get('coupon-custom').hidden = !custom;
   const inputs = [field];
   if (!chosen) inputs.push(get('price'));
@@ -377,14 +395,14 @@ function render() {
   const discount = document.querySelector('input[name="discount"]:checked').value;
   const rate = get('brand-rate');
   get('brand-custom').hidden = discount !== 'custom';
-  const wallet = walletState(discount === 'custom' ? rate.valueAsNumber : Number(discount));
+  const wallet = walletState(discount === 'custom' ? rate.valueAsNumber : Number(discount), promo);
   const {active} = wallet;
   const priceLabel = chosen ? chosen.brand+' '+chosen.grade+' · S$'+Number(chosen.price).toFixed(2)+'/L' :
     (autoEsso ? 'Esso '+get('grade').value+' · fallback' : 'Manual')+' · S$'+get('price').value+'/L';
   get('current-price').textContent = priceLabel;
   get('station-label').textContent = priceLabel;
   get('payment-label').textContent = active.map(c=>c.name).join(', ') || 'No cards';
-  get('vouchers-label').textContent = programme.selectedOptions[0].textContent+' · '+([get('four').checked && '$4 off $60',get('five').checked && '$5 off $70',custom && 'Custom'].filter(Boolean).join(' · ') || 'No coupons');
+  get('vouchers-label').textContent = programme.selectedOptions[0].textContent+(promo ? ' · 23% off' : '')+' · '+(!allowCoupons ? 'Coupons paused' : [get('four').checked && '$4 off $60',get('five').checked && '$5 off $70',custom && 'Custom'].filter(Boolean).join(' · ') || 'No coupons');
   get('custom-label').textContent = get('pump-amount').value ? 'S$'+get('pump-amount').value : '';
   const value = get('mile-value').valueAsNumber;
   if (active.length && (!get('mile-value').validity.valid || active.some(c=>!c.valid))) {
@@ -402,8 +420,8 @@ function render() {
     return;
   }
   const coupons = [];
-  if (get('four').checked) coupons.push({discount:400, threshold:6000});
-  if (get('five').checked) coupons.push({discount:500, threshold:7000});
+  if (allowCoupons && get('four').checked) coupons.push({discount:400, threshold:6000});
+  if (allowCoupons && get('five').checked) coupons.push({discount:500, threshold:7000});
   if (custom) coupons.push({discount:cents(get('extra')), threshold:cents(get('basis'))});
 
   const price = chosen ? Math.round(Number(chosen.price) * 100) : cents(get('price'));
@@ -416,10 +434,11 @@ function render() {
     const summary = top ? rewardMetrics(top,value) : '<span>You save<b>'+money(offer.gross-offer.payable)+'</b></span>';
     const info = breakdown(selected,top?.rate ?? percentage,current,price,full.gross);
     return '<div class="metrics"><span>You pay<b>'+money(selected.payable)+'</b></span>'+summary+'</div>'+
+      (promo ? '<p class="pick"><strong>23% member promotion</strong></p>' : '')+
       (top ? '<p class="pick">'+top.name+'</p>' : '')+
       (selected.coupon ? '<p class="pick">Use '+money(selected.coupon.discount)+' off every '+money(selected.coupon.threshold)+'</p>' : '')+
       '<details><summary>Breakdown'+(ranked.length>1?' & card comparison':'')+'</summary>'+
-      (top ? info.replace('Brand savings','Brand + card savings') : info)+(ranked.length>1?cardSummary(ranked,value):'')+'</details>';
+      (promo ? info.replace('Brand savings','Member promotion') : top ? info.replace('Brand savings','Brand + card savings') : info)+(ranked.length>1?cardSummary(ranked,value):'')+'</details>';
   };
   const separate = best.gross !== full.gross;
   const title = active.length && separate ? 'Best coupon threshold' : separate ? 'Best discount rate' : full.coupon ? 'Full tank · best discount rate' : 'Fill the tank';
