@@ -114,8 +114,8 @@ section{padding:18px;border-radius:19px}
 .estimates h2{margin:0 0 5px}
 .estimates .amount{font-size:clamp(2.3rem,6vw,3.25rem)}
 .estimates details,#comparison details{color:inherit}
-.metrics{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 6px}
-.metrics span{font-size:.78rem}.metrics b{display:block;font-size:1.08rem}
+.metrics{display:flex;flex-wrap:wrap;gap:8px clamp(10px,4vw,24px);margin:12px 0 6px}
+.metrics span{font-size:.78rem}.metrics b{display:block;font-size:clamp(.94rem,4vw,1.08rem);font-variant-numeric:tabular-nums}
 .pick{font-size:.87rem}.inputs{padding-bottom:4px}
 .panel{border-top:1px solid var(--edge);margin:0;color:inherit;font-size:.95rem}
 .panel[open]{padding-bottom:16px}
@@ -124,7 +124,7 @@ section{padding:18px;border-radius:19px}
 .panel small:empty{display:none}
 .tank-row{margin-bottom:22px}
 #category{margin-top:12px}
-.reference{margin-bottom:0}
+.reference{margin-bottom:0;padding-bottom:0;border-bottom:0}
 </style>
 </head>
 <body>
@@ -147,22 +147,7 @@ section{padding:18px;border-radius:19px}
 <div id="comparison" aria-live="polite"></div>
 </details>
 
-<details class="panel" id="vouchers"><summary>Coupons<small id="vouchers-label"></small></summary><fieldset>
-<legend>Which coupons do you have?</legend>
-<div class="coupons">
-<label><input type="checkbox" id="four">S$4 off every S$60</label>
-<label><input type="checkbox" id="five">S$5 off every S$70</label>
-<label><input type="checkbox" id="other" aria-controls="coupon-custom">Custom coupon</label>
-</div>
-<div class="extra" id="coupon-custom" hidden>
-<label class="field">Discount (S$)<input id="extra" type="number" min="0.01" step="0.01" value="4" inputmode="decimal" required></label>
-<label class="field">For every (S$)<input id="basis" type="number" min="0.01" step="0.01" value="60" inputmode="decimal" required></label>
-</div>
-<p class="note">Select all that apply. Each estimate uses one coupon type, repeated for every qualifying amount before discounts.</p>
-</fieldset>
-</details>
-
-<details class="panel" id="station"><summary>Fuel & programme<small id="station-label"></small></summary><div class="reference">
+<details class="panel" id="station"><summary>Fuel price<small id="station-label"></small></summary><div class="reference">
 <div class="price-controls">
 <h2>Fuel price (S$/L)</h2>
 <button type="button" id="refresh" aria-label="Refresh prices" title="Refresh prices"><span aria-hidden="true">↻</span></button>
@@ -176,7 +161,8 @@ section{padding:18px;border-radius:19px}
 <p class="note"><a href="https://www.motorist.sg/petrol-prices" target="_blank" rel="noopener">Motorist</a> · <span id="checked" role="status"></span></p>
 <p class="note" id="selection" role="status" hidden></p>
 </div>
-<label class="field" for="programme" style="margin-top:20px">Petrol programme
+</details>
+<details class="panel" id="vouchers"><summary>Membership &amp; coupons<small id="vouchers-label"></small></summary><label class="field" for="programme">Petrol programme
 <select id="programme">
 <option value="">Manual discount / no programme</option>
 <option value="Esso" selected>Esso Smiles</option>
@@ -197,6 +183,19 @@ section{padding:18px;border-radius:19px}
 <input id="brand-rate" type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="e.g. 18.5" required></label>
 </fieldset>
 </div>
+<fieldset>
+<legend>Which coupons do you have?</legend>
+<div class="coupons">
+<label><input type="checkbox" id="four">S$4 off every S$60</label>
+<label><input type="checkbox" id="five">S$5 off every S$70</label>
+<label><input type="checkbox" id="other" aria-controls="coupon-custom">Custom coupon</label>
+</div>
+<div class="extra" id="coupon-custom" hidden>
+<label class="field">Discount (S$)<input id="extra" type="number" min="0.01" step="0.01" value="4" inputmode="decimal" required></label>
+<label class="field">For every (S$)<input id="basis" type="number" min="0.01" step="0.01" value="60" inputmode="decimal" required></label>
+</div>
+<p class="note">Select all that apply. Each estimate uses one coupon type, repeated for every qualifying amount before discounts.</p>
+</fieldset>
 </details>
 
 <details class="panel" id="payment"><summary>Cards & miles<small id="payment-label"></small></summary><fieldset><legend>Which cards can you use?</legend>
@@ -205,9 +204,9 @@ section{padding:18px;border-radius:19px}
 <p id="cap" class="note">Assumes eligible spend within the S$750 monthly Transport cap. Switch off for the base rate. <a href="https://www.uob.com.sg/assets/pdfs/ladys-cards-tcs.pdf">UOB terms</a></p>
 <div id="terms"></div>
 <div id="valuation" hidden>
-<label class="field">Value per mile (Singapore cents)
+<label class="field">Value per mile (CPM, Singapore cents)
 <input id="mile-value" type="number" step="0.01" min="0" max="100" value="1.5" inputmode="decimal" required></label>
-<p class="note">Enter 0 to compare cash only. Total % includes station, membership and card discounts before coupons. Check that each card accepts your coupons.</p>
+<p class="note">MPD is the card’s miles per dollar. Estimated miles reflect earning blocks. CPM is your valuation in cents per mile, used to rank cards. Enter 0 to compare cash only. Total % includes station, membership and card discounts before coupons. Check that each card accepts your coupons.</p>
 <details><summary>How estimates work</summary>
 <p>December 2026 petrol estimates assume eligible physical cards and membership at the cashier. Check grade, caps and exclusions. Enter 0 miles for ineligible spend. Miles use the amount charged, with S$5 blocks for DBS Altitude and UOB Lady’s Solitaire. Actual points and rounding may differ. Excludes later rebates, loyalty points and transfer fees.</p>
 <p>Check rates with <a href="https://www.dbs.com.sg/altitude">DBS</a>, <a href="https://www.americanexpress.com/sg/credit-cards/singapore-airlines-pps-club/">Amex PPS</a> (first S$3,800/month), <a href="https://www.citibank.com.sg/pdf/0225/Citi_PremierMiles_Cardmembers_Agreement.pdf">Citi</a> and <a href="https://www.uob.com.sg/personal/cards/card-privileges/fuel-power-shell.page">UOB</a>. UOB miles default to zero outside Esso, as do SPC miles. Enter your eligible rate if applicable.</p></details>
@@ -294,7 +293,7 @@ cards.forEach(([name],i) => {
   get('wallet').insertAdjacentHTML('beforeend','<label><input type="checkbox" id="card'+i+'">'+name+'</label>');
   get('terms').insertAdjacentHTML('beforeend',`<div hidden id="row${i}" class="cardRow"><strong>${name}</strong>
     <label class="field">Total % off<input id="off${i}" type="number" min="0" max="100" step="0.01" inputmode="decimal" required></label>
-    <label class="field">Miles / S$<input id="earn${i}" type="number" min="0" max="100" step="0.01" inputmode="decimal" required></label></div>`);
+    <label class="field">Miles / S$ (MPD)<input id="earn${i}" type="number" min="0" max="100" step="0.01" inputmode="decimal" required></label></div>`);
 });
 get('card5').checked = true;
 function walletState(manual) {
@@ -349,12 +348,17 @@ function rankCards(gross,active,coupons,value) {
     return {...card,offer,miles,cost};
   }).sort((a,b)=>a.cost-b.cost || a.offer.payable-b.offer.payable || b.miles-a.miles);
 }
-function cardSummary(ranked) {
+function rewardMetrics(card, value) {
+  return '<span title="Miles per Singapore dollar">MPD<b>'+card.earn+'</b></span>'+
+    '<span>Est. miles<b>'+card.miles.toLocaleString("en-SG")+'</b></span>'+
+    '<span title="Your valuation in Singapore cents per mile">CPM<b>'+value+'¢</b></span>';
+}
+function cardSummary(ranked, value) {
   const low = Math.min(...ranked.map(c=>c.offer.payable));
   return '<div class="ranking">'+ranked.map((c,i)=>`
     <div><b>${i===0 ? 'Best value · ' : ''}${c.name}</b>
-    <br>Pay ${money(c.offer.payable)} · ~${c.miles} miles${low===c.offer.payable && low<ranked[0].offer.payable?' · Lowest cash':''}
-    <br>After miles <strong>${money(c.cost)}</strong></div>`).join('')+'</div>';
+    <br>Pay ${money(c.offer.payable)}${low===c.offer.payable && low<ranked[0].offer.payable?' · Lowest cash':''}
+    <aside class="metrics">${rewardMetrics(c,value)}</aside></div>`).join('')+'</div>';
 }
 
 function render() {
@@ -378,9 +382,9 @@ function render() {
   const priceLabel = chosen ? chosen.brand+' '+chosen.grade+' · S$'+Number(chosen.price).toFixed(2)+'/L' :
     (autoEsso ? 'Esso '+get('grade').value+' · fallback' : 'Manual')+' · S$'+get('price').value+'/L';
   get('current-price').textContent = priceLabel;
-  get('station-label').textContent = programme.selectedOptions[0].textContent+' · '+priceLabel;
+  get('station-label').textContent = priceLabel;
   get('payment-label').textContent = active.map(c=>c.name).join(', ') || 'No cards';
-  get('vouchers-label').textContent = [get('four').checked && '$4 off $60',get('five').checked && '$5 off $70',custom && 'Custom'].filter(Boolean).join(' · ') || 'None';
+  get('vouchers-label').textContent = programme.selectedOptions[0].textContent+' · '+([get('four').checked && '$4 off $60',get('five').checked && '$5 off $70',custom && 'Custom'].filter(Boolean).join(' · ') || 'No coupons');
   get('custom-label').textContent = get('pump-amount').value ? 'S$'+get('pump-amount').value : '';
   const value = get('mile-value').valueAsNumber;
   if (active.length && (!get('mile-value').validity.valid || active.some(c=>!c.valid))) {
@@ -409,13 +413,13 @@ function render() {
     const ranked = rankCards(offer.gross,active,coupons,value);
     const top = ranked[0];
     const selected = top?.offer || offer;
-    const summary = top ? '<span>Est. miles<b>'+top.miles+'</b></span><span>After miles<b>'+money(top.cost)+'</b></span>' : '<span>You save<b>'+money(offer.gross-offer.payable)+'</b></span>';
+    const summary = top ? rewardMetrics(top,value) : '<span>You save<b>'+money(offer.gross-offer.payable)+'</b></span>';
     const info = breakdown(selected,top?.rate ?? percentage,current,price,full.gross);
     return '<div class="metrics"><span>You pay<b>'+money(selected.payable)+'</b></span>'+summary+'</div>'+
       (top ? '<p class="pick">'+top.name+'</p>' : '')+
       (selected.coupon ? '<p class="pick">Use '+money(selected.coupon.discount)+' off every '+money(selected.coupon.threshold)+'</p>' : '')+
       '<details><summary>Breakdown'+(ranked.length>1?' & card comparison':'')+'</summary>'+
-      (top ? info.replace('Brand savings','Brand + card savings') : info)+(ranked.length>1?cardSummary(ranked):'')+'</details>';
+      (top ? info.replace('Brand savings','Brand + card savings') : info)+(ranked.length>1?cardSummary(ranked,value):'')+'</details>';
   };
   const separate = best.gross !== full.gross;
   const title = active.length && separate ? 'Best coupon threshold' : separate ? 'Best discount rate' : full.coupon ? 'Full tank · best discount rate' : 'Fill the tank';
