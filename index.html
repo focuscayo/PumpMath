@@ -105,13 +105,64 @@ a{color:var(--mint)}
 .ranking{font-size:.89rem;line-height:1.5}
 .ranking div{margin-top:12px;padding-top:12px;border-top:1px solid currentColor}
 .ranking div:first-child{border:1px solid currentColor;border-radius:12px;padding:10px}
+main{padding-top:14px}
+.brand{gap:9px}.brand img{width:34px}h1{font-size:1.55rem}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0}
+#current-price{font-size:.84rem;color:var(--mint);text-align:right}
+.estimates{margin:12px 0;gap:10px}
+section{padding:18px;border-radius:19px}
+.estimates h2{margin:0 0 5px}
+.estimates .amount{font-size:clamp(2.3rem,6vw,3.25rem)}
+.estimates details,#comparison details{color:inherit}
+.metrics{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 6px}
+.metrics span{font-size:.78rem}.metrics b{display:block;font-size:1.08rem}
+.pick{font-size:.87rem}.inputs{padding-bottom:4px}
+.panel{border-top:1px solid var(--edge);margin:0;color:inherit;font-size:.95rem}
+.panel[open]{padding-bottom:16px}
+.panel>summary{padding:15px 0;font-weight:600}
+.panel small{display:block;font-weight:400;color:var(--muted);padding:3px 0 0 17px}
+.panel small:empty{display:none}
+.tank-row{margin-bottom:22px}
+#category{margin-top:12px}
+.reference{margin-bottom:0}
 </style>
 </head>
 <body>
 <main>
-<header><div class="brand"><img src="data:image/webp;base64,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" width="192" height="192" alt=""><h1>PumpMath</h1></div></header>
+<header><div class="brand"><img src="data:image/webp;base64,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" width="192" height="192" alt=""><h1>PumpMath</h1></div><span id="current-price"></span></header>
+<div class="estimates" id="results" aria-live="polite"></div>
 <section class="inputs" aria-label="Fuel and discounts">
-<div class="reference">
+<div class="tank-label"><label for="fuel-percent">Fuel in tank (%)</label><output id="fuel-value" for="fuel fuel-percent"></output></div>
+<div class="tank-row">
+<div class="track">
+<input id="fuel" aria-label="Fuel in tank (%)" type="range" min="0" max="100" step="1" value="50">
+<div class="gauge" aria-label="Tank percentages"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+</div>
+<input id="fuel-percent" type="number" min="0" max="100" step="1" value="50" inputmode="numeric" required>
+</div>
+
+<details class="panel" id="custom"><summary>Try a pump amount<small id="custom-label"></small></summary>
+<label class="field">Try a different pump amount (S$)
+<input id="pump-amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 70"></label>
+<div id="comparison" aria-live="polite"></div>
+</details>
+
+<details class="panel" id="vouchers"><summary>Coupons<small id="vouchers-label"></small></summary><fieldset>
+<legend>Which coupons do you have?</legend>
+<div class="coupons">
+<label><input type="checkbox" id="four">S$4 off every S$60</label>
+<label><input type="checkbox" id="five">S$5 off every S$70</label>
+<label><input type="checkbox" id="other" aria-controls="coupon-custom">Custom coupon</label>
+</div>
+<div class="extra" id="coupon-custom" hidden>
+<label class="field">Discount (S$)<input id="extra" type="number" min="0.01" step="0.01" value="4" inputmode="decimal" required></label>
+<label class="field">For every (S$)<input id="basis" type="number" min="0.01" step="0.01" value="60" inputmode="decimal" required></label>
+</div>
+<p class="note">Select all that apply. Each estimate uses one coupon type, repeated for every qualifying amount before discounts.</p>
+</fieldset>
+</details>
+
+<details class="panel" id="station"><summary>Fuel & programme<small id="station-label"></small></summary><div class="reference">
 <div class="price-controls">
 <h2>Fuel price (S$/L)</h2>
 <button type="button" id="refresh" aria-label="Refresh prices" title="Refresh prices"><span aria-hidden="true">↻</span></button>
@@ -125,18 +176,10 @@ a{color:var(--mint)}
 <p class="note"><a href="https://www.motorist.sg/petrol-prices" target="_blank" rel="noopener">Motorist</a> · <span id="checked" role="status"></span></p>
 <p class="note" id="selection" role="status" hidden></p>
 </div>
-<div class="tank-label"><label for="fuel-percent">Fuel in tank (%)</label><output id="fuel-value" for="fuel fuel-percent"></output></div>
-<div class="tank-row">
-<div class="track">
-<input id="fuel" aria-label="Fuel in tank (%)" type="range" min="0" max="100" step="1" value="50">
-<div class="gauge" aria-label="Tank percentages"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
-</div>
-<input id="fuel-percent" type="number" min="0" max="100" step="1" value="50" inputmode="numeric" required>
-</div>
 <label class="field" for="programme" style="margin-top:20px">Petrol programme
 <select id="programme">
 <option value="">Manual discount / no programme</option>
-<option value="Esso">Esso Smiles</option>
+<option value="Esso" selected>Esso Smiles</option>
 <option value="Shell">Shell GO+</option>
 <option value="SPC">SPC&amp;U</option>
 <option value="Caltex">Caltex · Link Rewards</option>
@@ -154,36 +197,23 @@ a{color:var(--mint)}
 <input id="brand-rate" type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="e.g. 18.5" required></label>
 </fieldset>
 </div>
-<fieldset><legend>Which cards can you use?</legend>
+</details>
+
+<details class="panel" id="payment"><summary>Cards & miles<small id="payment-label"></small></summary><fieldset><legend>Which cards can you use?</legend>
 <div class="coupons" id="wallet"></div>
+<div id="category" class="coupons"><label><input type="checkbox" id="transport" checked>Transport category</label></div>
+<p id="cap" class="note">Assumes eligible spend within the S$750 monthly Transport cap. Switch off for the base rate. <a href="https://www.uob.com.sg/assets/pdfs/ladys-cards-tcs.pdf">UOB terms</a></p>
 <div id="terms"></div>
 <div id="valuation" hidden>
 <label class="field">Value per mile (Singapore cents)
 <input id="mile-value" type="number" step="0.01" min="0" max="100" value="1.5" inputmode="decimal" required></label>
 <p class="note">Enter 0 to compare cash only. Total % includes station, membership and card discounts before coupons. Check that each card accepts your coupons.</p>
 <details><summary>How estimates work</summary>
-<p>December 2026 petrol estimates assume eligible physical cards and membership at the cashier. Check grade, caps and exclusions. Enter 0 miles for ineligible spend. Miles use the amount charged, with S$5 blocks for DBS Altitude. Actual points and rounding may differ. Excludes later rebates, loyalty points and transfer fees.</p>
-<p>Check rates with <a href="https://www.dbs.com.sg/altitude">DBS</a>, <a href="https://www.americanexpress.com/sg/credit-cards/singapore-airlines-pps-club/">Amex PPS</a> (first S$3,800/month), <a href="https://www.citibank.com.sg/pdf/0225/Citi_PremierMiles_Cardmembers_Agreement.pdf">Citi</a> and <a href="https://www.uob.com.sg/personal/cards/card-privileges/fuel-power-shell.page">UOB</a>. UOB and SPC miles default to zero. Enter your eligible rate if applicable.</p></details>
+<p>December 2026 petrol estimates assume eligible physical cards and membership at the cashier. Check grade, caps and exclusions. Enter 0 miles for ineligible spend. Miles use the amount charged, with S$5 blocks for DBS Altitude and UOB Lady’s Solitaire. Actual points and rounding may differ. Excludes later rebates, loyalty points and transfer fees.</p>
+<p>Check rates with <a href="https://www.dbs.com.sg/altitude">DBS</a>, <a href="https://www.americanexpress.com/sg/credit-cards/singapore-airlines-pps-club/">Amex PPS</a> (first S$3,800/month), <a href="https://www.citibank.com.sg/pdf/0225/Citi_PremierMiles_Cardmembers_Agreement.pdf">Citi</a> and <a href="https://www.uob.com.sg/personal/cards/card-privileges/fuel-power-shell.page">UOB</a>. UOB miles default to zero outside Esso, as do SPC miles. Enter your eligible rate if applicable.</p></details>
 </div></fieldset>
-<fieldset>
-<legend>Which coupons do you have?</legend>
-<div class="coupons">
-<label><input type="checkbox" id="four">S$4 off every S$60</label>
-<label><input type="checkbox" id="five">S$5 off every S$70</label>
-<label><input type="checkbox" id="other" aria-controls="coupon-custom">Custom coupon</label>
-</div>
-<div class="extra" id="coupon-custom" hidden>
-<label class="field">Discount (S$)<input id="extra" type="number" min="0.01" step="0.01" value="4" inputmode="decimal" required></label>
-<label class="field">For every (S$)<input id="basis" type="number" min="0.01" step="0.01" value="60" inputmode="decimal" required></label>
-</div>
-<p class="note">Select all that apply. Each estimate uses one coupon type, repeated for every qualifying amount before discounts.</p>
-</fieldset>
-</section>
-<div class="estimates" id="results" aria-live="polite"></div>
-<section id="custom">
-<label class="field">Try a different pump amount (S$)
-<input id="pump-amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 70"></label>
-<div id="comparison" aria-live="polite"></div>
+</details>
+
 </section>
 </main>
 <script>
@@ -253,7 +283,7 @@ const cards = [
   ['Citi PremierMiles',1.2,{Esso:14,Shell:14,Caltex:14}],
   ['Amex PPS Club',1.3,{SPC:15}],
   ['UOB One',0,{Shell:17}],
-  ['UOB Lady’s Solitaire',0,{Shell:14}],
+  ['UOB Lady’s Solitaire',4,{Shell:14},500],
   ['UOB Preferred Platinum Visa',0,{Shell:14}],
   ['Custom card',0,{}]
 ];
@@ -266,28 +296,37 @@ cards.forEach(([name],i) => {
     <label class="field">Total % off<input id="off${i}" type="number" min="0" max="100" step="0.01" inputmode="decimal" required></label>
     <label class="field">Miles / S$<input id="earn${i}" type="number" min="0" max="100" step="0.01" inputmode="decimal" required></label></div>`);
 });
+get('card5').checked = true;
 function walletState(manual) {
   const brand = programme.value;
   const fuel = chosen?.grade || get('grade').value;
   const preset = programmes[brand];
   const base = preset ? (fuel==='Diesel' ? null : preset[0]) : manual;
-  const key = [brand,brand || chosen?.brand,fuel].join('/');
+  const key = [brand,chosen?.brand || brand,fuel].join('/');
   const changed = context !== key;
   context = key;
   get('manual-discount').hidden = base !== null && !!preset;
   get('programme-info').innerHTML = fuel==='Diesel' ? 'Diesel selected. Enter the applicable combined rate.' : preset ? preset[1] + (preset[2] ? ' <a href="'+preset[2]+'">Terms</a>' : '') : 'Use your combined rate below. You can adjust it for each card.';
   const active = [];
+  const lady = get('card5').checked;
+  get('category').hidden = get('cap').hidden = !lady;
+  const transport = get('transport').checked;
   cards.forEach(([name,mpd,rates,block=1],i) => {
     const row = get('row'+i);
     const selected = get('card'+i).checked;
     const off = get('off'+i), earn = get('earn'+i);
-    const id = key+'/'+i;
+    const id = key+'/'+i+(i===5 ? '/'+transport : '');
+    if (i===5) {
+      name += transport ? ' · Transport' : ' · Base';
+      mpd = (chosen?.brand || brand)==='Esso' ? (transport ? 4 : 0.4) : 0;
+    }
     let rate = rates[brand] ?? base ?? manual;
     if (brand==='Esso' && i===1 && fuel==='Premium') rate=20;
     if (brand==='Caltex' && i===2 && fuel==='98') rate=16;
     if (brand==='SPC' && i>=4 && i<=6) rate=NaN;
     if (fuel==='Diesel' && preset) rate=manual;
-    if (selected && (changed || row.hidden)) {
+    if (selected && (changed || row.hidden || i===5 && row.dataset.editId!==id)) {
+      row.dataset.editId=id;
       const saved = edits.get(id);
       off.value = saved?.off ?? (Number.isFinite(rate) ? rate : '');
       earn.value = saved?.earn ?? (brand==='SPC' ? 0 : mpd);
@@ -336,6 +375,13 @@ function render() {
   get('brand-custom').hidden = discount !== 'custom';
   const wallet = walletState(discount === 'custom' ? rate.valueAsNumber : Number(discount));
   const {active} = wallet;
+  const priceLabel = chosen ? chosen.brand+' '+chosen.grade+' · S$'+Number(chosen.price).toFixed(2)+'/L' :
+    (autoEsso ? 'Esso '+get('grade').value+' · fallback' : 'Manual')+' · S$'+get('price').value+'/L';
+  get('current-price').textContent = priceLabel;
+  get('station-label').textContent = programme.selectedOptions[0].textContent+' · '+priceLabel;
+  get('payment-label').textContent = active.map(c=>c.name).join(', ') || 'No cards';
+  get('vouchers-label').textContent = [get('four').checked && '$4 off $60',get('five').checked && '$5 off $70',custom && 'Custom'].filter(Boolean).join(' · ') || 'None';
+  get('custom-label').textContent = get('pump-amount').value ? 'S$'+get('pump-amount').value : '';
   const value = get('mile-value').valueAsNumber;
   if (active.length && (!get('mile-value').validity.valid || active.some(c=>!c.valid))) {
     results.textContent = 'Enter the total discount and miles for each card, and a value per mile (0–100, up to two decimals).';
@@ -360,11 +406,16 @@ function render() {
   const full = quote(Math.round((59 - current) * price), percentage, coupons);
   const best = bestRate(full, percentage, coupons);
   const details = offer => {
-    if (!active.length) return breakdown(offer, percentage, current, price, full.gross);
     const ranked = rankCards(offer.gross,active,coupons,value);
     const top = ranked[0];
-    return '<p><strong>'+top.name+'</strong></p>' +
-      breakdown(top.offer,top.rate,current,price,full.gross).replace('Brand savings','Brand + card savings') + cardSummary(ranked);
+    const selected = top?.offer || offer;
+    const summary = top ? '<span>Est. miles<b>'+top.miles+'</b></span><span>After miles<b>'+money(top.cost)+'</b></span>' : '<span>You save<b>'+money(offer.gross-offer.payable)+'</b></span>';
+    const info = breakdown(selected,top?.rate ?? percentage,current,price,full.gross);
+    return '<div class="metrics"><span>You pay<b>'+money(selected.payable)+'</b></span>'+summary+'</div>'+
+      (top ? '<p class="pick">'+top.name+'</p>' : '')+
+      (selected.coupon ? '<p class="pick">Use '+money(selected.coupon.discount)+' off every '+money(selected.coupon.threshold)+'</p>' : '')+
+      '<details><summary>Breakdown'+(ranked.length>1?' & card comparison':'')+'</summary>'+
+      (top ? info.replace('Brand savings','Brand + card savings') : info)+(ranked.length>1?cardSummary(ranked):'')+'</details>';
   };
   const separate = best.gross !== full.gross;
   const title = active.length && separate ? 'Best coupon threshold' : separate ? 'Best discount rate' : full.coupon ? 'Full tank · best discount rate' : 'Fill the tank';
@@ -386,9 +437,11 @@ function render() {
 document.querySelector('main').addEventListener('input', event => {
   const slider = get('fuel');
   const field = get('fuel-percent');
+  if (event.target === programme && autoEsso && !chosen && programme.value!=='Esso') autoEsso=false;
   if (event.target === programme && chosen && programme.value && !['other',chosen.brand].includes(programme.value)) {
     const match = [...priceList.querySelectorAll('button')].find(b=>b.dataset.brand===programme.value && !b.disabled);
     if (match) return match.click();
+    autoEsso=false;
     chosen = null;
     updateSelection();
   }
@@ -396,6 +449,7 @@ document.querySelector('main').addEventListener('input', event => {
   if (event.target === field && field.validity.valid) slider.value = field.value;
   render();
 });
+let autoEsso = true;
 let chosen = null;
 render();
 
@@ -417,6 +471,11 @@ function updateSelection() {
 }
 
 function showPrices() {
+  if (autoEsso || chosen) {
+    const brand = autoEsso ? 'Esso' : chosen.brand;
+    const price = referenceData?.prices[grade.value]?.[brand];
+    chosen = price ? {brand,price,grade:grade.value} : null;
+  }
   priceList.querySelectorAll("button").forEach(button => button.remove());
   for (const brand of ['Esso', 'Shell', 'SPC', 'Caltex', 'Sinopec']) {
     const price = referenceData?.prices[grade.value]?.[brand];
@@ -431,6 +490,7 @@ function showPrices() {
     button.disabled = !price;
     button.addEventListener('click', () => {
       if (programme.value && !['other',brand].includes(programme.value)) programme.value = '';
+      autoEsso = brand === "Esso";
       chosen = {brand, price, grade: grade.value};
       updateSelection();
       render();
@@ -438,6 +498,7 @@ function showPrices() {
     priceList.insertBefore(button, get('manual'));
   }
   updateSelection();
+  render();
 }
 
 async function refreshPrices() {
@@ -472,6 +533,7 @@ refresh.addEventListener('click', refreshPrices);
 grade.addEventListener('change', showPrices);
 const manualPrice = get('price');
 manualPrice.addEventListener('focus', () => {
+  autoEsso = false;
   chosen = null;
   updateSelection();
   render();
