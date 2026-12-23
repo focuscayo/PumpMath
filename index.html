@@ -89,12 +89,22 @@ section p{margin:9px 0 0}
 #manual input::-webkit-inner-spin-button,#manual input::-webkit-outer-spin-button{appearance:none}
 #manual:focus-within{outline:2px solid var(--mint);outline-offset:2px}
 #manual input:focus{outline:none}
-.reference button,.reference select{background:#12221c;color:inherit;font:inherit;border:1px solid var(--edge);border-radius:10px;min-height:44px;padding:8px 10px;cursor:pointer}
+.reference button,.reference select,#programme{background:#12221c;color:inherit;font:inherit;border:1px solid var(--edge);border-radius:10px;min-height:44px;padding:8px 10px;cursor:pointer}
 .reference select{margin-left:auto}
 #prices button{padding:8px 3px;font-size:.85rem;color:var(--muted)}
 #prices strong{display:block;font-size:1rem;color:var(--mint);margin-top:3px}
 .reference button:disabled{opacity:.55;cursor:default}
 .reference a{color:var(--muted)}
+#programme{width:100%;min-width:0;max-width:100%}
+.cardRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;border-top:1px solid var(--edge);padding:14px 0}
+.cardRow strong{grid-column:1/-1;font-size:.92rem}
+#terms,#valuation,details{margin-top:12px}
+details{font-size:.85rem;color:var(--muted)}
+summary{cursor:pointer}
+a{color:var(--mint)}
+.ranking{font-size:.89rem;line-height:1.5}
+.ranking div{margin-top:12px;padding-top:12px;border-top:1px solid currentColor}
+.ranking div:first-child{border:1px solid currentColor;border-radius:12px;padding:10px}
 </style>
 </head>
 <body>
@@ -123,6 +133,18 @@ section p{margin:9px 0 0}
 </div>
 <input id="fuel-percent" type="number" min="0" max="100" step="1" value="50" inputmode="numeric" required>
 </div>
+<label class="field" for="programme" style="margin-top:20px">Petrol programme
+<select id="programme">
+<option value="">Manual discount / no programme</option>
+<option value="Esso">Esso Smiles</option>
+<option value="Shell">Shell GO+</option>
+<option value="SPC">SPC&amp;U</option>
+<option value="Caltex">Caltex · Link Rewards</option>
+<option value="Sinopec">Sinopec · enter rate</option>
+<option value="other">Other · enter rate</option>
+</select></label>
+<p class="note" id="programme-info"></p>
+<div id="manual-discount">
 <fieldset><legend>Brand discount</legend><div class="choices">
 <label><input type="radio" name="discount" value="14" checked><span>14% off</span></label>
 <label><input type="radio" name="discount" value="23"><span>23% off</span></label>
@@ -131,6 +153,18 @@ section p{margin:9px 0 0}
 <label class="field" id="brand-custom" hidden>Brand discount (%)
 <input id="brand-rate" type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="e.g. 18.5" required></label>
 </fieldset>
+</div>
+<fieldset><legend>Which cards can you use?</legend>
+<div class="coupons" id="wallet"></div>
+<div id="terms"></div>
+<div id="valuation" hidden>
+<label class="field">Value per mile (Singapore cents)
+<input id="mile-value" type="number" step="0.01" min="0" max="100" value="1.5" inputmode="decimal" required></label>
+<p class="note">Enter 0 to compare cash only. Total % includes station, membership and card discounts before coupons. Check that each card accepts your coupons.</p>
+<details><summary>How estimates work</summary>
+<p>December 2026 petrol estimates assume eligible physical cards and membership at the cashier. Check grade, caps and exclusions. Enter 0 miles for ineligible spend. Miles use the amount charged, with S$5 blocks for DBS Altitude. Actual points and rounding may differ. Excludes later rebates, loyalty points and transfer fees.</p>
+<p>Check rates with <a href="https://www.dbs.com.sg/altitude">DBS</a>, <a href="https://www.americanexpress.com/sg/credit-cards/singapore-airlines-pps-club/">Amex PPS</a> (first S$3,800/month), <a href="https://www.citibank.com.sg/pdf/0225/Citi_PremierMiles_Cardmembers_Agreement.pdf">Citi</a> and <a href="https://www.uob.com.sg/personal/cards/card-privileges/fuel-power-shell.page">UOB</a>. UOB and SPC miles default to zero. Enter your eligible rate if applicable.</p></details>
+</div></fieldset>
 <fieldset>
 <legend>Which coupons do you have?</legend>
 <div class="coupons">
@@ -204,6 +238,86 @@ function breakdown(offer, percentage, current, price, fullGross) {
     </dl>`;
 }
 
+const programmes = {
+  Esso: [10, '5% station + 5% Smiles. DBS Esso adds 8% or 10% for Supreme+.', 'https://www.aster.com.sg/esso/promotions/saving-with-esso'],
+  Shell: [10, '5% station + 5% GO+. Check V-Power and station offers.', 'https://www.shell.com.sg/rewards-and-savings/greater-credit-cards-savings-at-shell.html'],
+  SPC: [10, '10% with SPC&U. DBS and Amex add 5%. Confirm miles eligibility at SPC. For UOB, enter your rate and any applicable coupon.', 'https://www.spc.com.sg/wp-content/uploads/2026/10/DBS-R.pdf'],
+  Caltex: [null, 'Linkpoints excluded. Enter your total unless a partner rate is shown.', 'https://www.caltex.com/sg/rewards-and-offers/promotions/credit-cards-discount.html'],
+  Sinopec: [null, 'Enter your current station or member rate.'],
+  other: [null, 'Enter your programme rate.']
+};
+// Overrides are combined instant discounts, never added to the member rate.
+const cards = [
+  ['DBS Altitude',1.3,{Esso:14,SPC:15},500],
+  ['DBS Esso',0,{Esso:18,SPC:15}],
+  ['Citi PremierMiles',1.2,{Esso:14,Shell:14,Caltex:14}],
+  ['Amex PPS Club',1.3,{SPC:15}],
+  ['UOB One',0,{Shell:17}],
+  ['UOB Lady’s Solitaire',0,{Shell:14}],
+  ['UOB Preferred Platinum Visa',0,{Shell:14}],
+  ['Custom card',0,{}]
+];
+const programme = get('programme');
+const edits = new Map();
+let context = '';
+cards.forEach(([name],i) => {
+  get('wallet').insertAdjacentHTML('beforeend','<label><input type="checkbox" id="card'+i+'">'+name+'</label>');
+  get('terms').insertAdjacentHTML('beforeend',`<div hidden id="row${i}" class="cardRow"><strong>${name}</strong>
+    <label class="field">Total % off<input id="off${i}" type="number" min="0" max="100" step="0.01" inputmode="decimal" required></label>
+    <label class="field">Miles / S$<input id="earn${i}" type="number" min="0" max="100" step="0.01" inputmode="decimal" required></label></div>`);
+});
+function walletState(manual) {
+  const brand = programme.value;
+  const fuel = chosen?.grade || get('grade').value;
+  const preset = programmes[brand];
+  const base = preset ? (fuel==='Diesel' ? null : preset[0]) : manual;
+  const key = [brand,brand || chosen?.brand,fuel].join('/');
+  const changed = context !== key;
+  context = key;
+  get('manual-discount').hidden = base !== null && !!preset;
+  get('programme-info').innerHTML = fuel==='Diesel' ? 'Diesel selected. Enter the applicable combined rate.' : preset ? preset[1] + (preset[2] ? ' <a href="'+preset[2]+'">Terms</a>' : '') : 'Use your combined rate below. You can adjust it for each card.';
+  const active = [];
+  cards.forEach(([name,mpd,rates,block=1],i) => {
+    const row = get('row'+i);
+    const selected = get('card'+i).checked;
+    const off = get('off'+i), earn = get('earn'+i);
+    const id = key+'/'+i;
+    let rate = rates[brand] ?? base ?? manual;
+    if (brand==='Esso' && i===1 && fuel==='Premium') rate=20;
+    if (brand==='Caltex' && i===2 && fuel==='98') rate=16;
+    if (brand==='SPC' && i>=4 && i<=6) rate=NaN;
+    if (fuel==='Diesel' && preset) rate=manual;
+    if (selected && (changed || row.hidden)) {
+      const saved = edits.get(id);
+      off.value = saved?.off ?? (Number.isFinite(rate) ? rate : '');
+      earn.value = saved?.earn ?? (brand==='SPC' ? 0 : mpd);
+      off.oninput = () => edits.set(id,{...edits.get(id),off:off.value});
+      earn.oninput = () => edits.set(id,{...edits.get(id),earn:earn.value});
+    }
+    row.hidden = !selected;
+    if (!selected) return;
+    if (edits.get(id)?.off == null && !changed && off.valueAsNumber!==rate) off.value=Number.isFinite(rate)?rate:'';
+    active.push({name,block,rate:off.valueAsNumber,earn:earn.valueAsNumber,valid:off.validity.valid && earn.validity.valid});
+  });
+  get('valuation').hidden = !active.length;
+  return {active,base:base ?? manual,manual:!preset || base===null};
+}
+function rankCards(gross,active,coupons,value) {
+  return active.map(card => {
+    const offer = quote(gross,card.rate,coupons);
+    const miles = Math.floor(Math.floor(offer.payable/card.block)*card.block*Math.round(card.earn*100)/10000);
+    const cost = offer.payable - Math.round(miles*value);
+    return {...card,offer,miles,cost};
+  }).sort((a,b)=>a.cost-b.cost || a.offer.payable-b.offer.payable || b.miles-a.miles);
+}
+function cardSummary(ranked) {
+  const low = Math.min(...ranked.map(c=>c.offer.payable));
+  return '<div class="ranking">'+ranked.map((c,i)=>`
+    <div><b>${i===0 ? 'Best value · ' : ''}${c.name}</b>
+    <br>Pay ${money(c.offer.payable)} · ~${c.miles} miles${low===c.offer.payable && low<ranked[0].offer.payable?' · Lowest cash':''}
+    <br>After miles <strong>${money(c.cost)}</strong></div>`).join('')+'</div>';
+}
+
 function render() {
   const field = get('fuel-percent');
   const current = 59 * field.valueAsNumber / 100;
@@ -220,11 +334,18 @@ function render() {
   const discount = document.querySelector('input[name="discount"]:checked').value;
   const rate = get('brand-rate');
   get('brand-custom').hidden = discount !== 'custom';
-  if (discount === 'custom' && !rate.validity.valid) {
+  const wallet = walletState(discount === 'custom' ? rate.valueAsNumber : Number(discount));
+  const {active} = wallet;
+  const value = get('mile-value').valueAsNumber;
+  if (active.length && (!get('mile-value').validity.valid || active.some(c=>!c.valid))) {
+    results.textContent = 'Enter the total discount and miles for each card, and a value per mile (0–100, up to two decimals).';
+    return;
+  }
+  if (!active.length && wallet.manual && discount === 'custom' && !rate.validity.valid) {
     results.textContent = 'Enter a brand discount from 0% to 100% with up to two decimal places.';
     return;
   }
-  const percentage = discount === 'custom' ? rate.valueAsNumber : Number(discount);
+  const percentage = active.length ? Math.max(...active.map(c=>c.rate)) : wallet.base;
   const cents = input => Math.round(input.valueAsNumber * 100);
   if (inputs.some(input => !input.validity.valid || !Number.isSafeInteger(cents(input)))) {
     results.textContent = 'Check the fuel level (0–100%), price and any custom coupon amounts.';
@@ -238,9 +359,15 @@ function render() {
   const price = chosen ? Math.round(Number(chosen.price) * 100) : cents(get('price'));
   const full = quote(Math.round((59 - current) * price), percentage, coupons);
   const best = bestRate(full, percentage, coupons);
-  const details = offer => breakdown(offer, percentage, current, price, full.gross);
+  const details = offer => {
+    if (!active.length) return breakdown(offer, percentage, current, price, full.gross);
+    const ranked = rankCards(offer.gross,active,coupons,value);
+    const top = ranked[0];
+    return '<p><strong>'+top.name+'</strong></p>' +
+      breakdown(top.offer,top.rate,current,price,full.gross).replace('Brand savings','Brand + card savings') + cardSummary(ranked);
+  };
   const separate = best.gross !== full.gross;
-  const title = separate ? 'Best discount rate' : full.coupon ? 'Full tank · best discount rate' : 'Fill the tank';
+  const title = active.length && separate ? 'Best coupon threshold' : separate ? 'Best discount rate' : full.coupon ? 'Full tank · best discount rate' : 'Fill the tank';
   const note = coupons.length && percentage < 100 && !full.coupon ? '<p>No selected coupon fits this fill.</p>' : '';
   results.innerHTML = full.gross === 0 ? '<section>Your tank is full.</section>' :
     `<section class="total"><h2>${title}</h2><output class="amount">${money(best.gross)}</output>${note}${details(best)}</section>` +
@@ -259,6 +386,12 @@ function render() {
 document.querySelector('main').addEventListener('input', event => {
   const slider = get('fuel');
   const field = get('fuel-percent');
+  if (event.target === programme && chosen && programme.value && !['other',chosen.brand].includes(programme.value)) {
+    const match = [...priceList.querySelectorAll('button')].find(b=>b.dataset.brand===programme.value && !b.disabled);
+    if (match) return match.click();
+    chosen = null;
+    updateSelection();
+  }
   if (event.target === slider) field.value = slider.value;
   if (event.target === field && field.validity.valid) slider.value = field.value;
   render();
@@ -297,6 +430,7 @@ function showPrices() {
     button.append(label);
     button.disabled = !price;
     button.addEventListener('click', () => {
+      if (programme.value && !['other',brand].includes(programme.value)) programme.value = '';
       chosen = {brand, price, grade: grade.value};
       updateSelection();
       render();
