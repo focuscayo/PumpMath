@@ -125,13 +125,48 @@ section{padding:18px;border-radius:19px}
 .metrics span:nth-child(-n+2){grid-column:span 3;display:flex;align-items:center;justify-content:space-between;font-size:.92rem;border-bottom:1px solid currentColor;padding-bottom:5px}
 .metrics span:first-child b{font-size:1.2rem}
 }
+#open-settings,#done,.qty button{font:inherit;font-size:.9rem;border:1px solid var(--edge);background:#20372d;color:var(--mint);border-radius:13px;padding:0 14px;min-height:44px;cursor:pointer}
+#preferences{background:#192b24;color:inherit;border:1px solid var(--edge);border-radius:22px;width:min(94vw,540px);max-height:90dvh;padding:0 18px 12px;overscroll-behavior:contain}
+#preferences::backdrop{background:#050d09b8}
+body:has(dialog[open]){overflow:hidden}
+.bar{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;background:#192b24;padding:14px 0}
+.bar h2{margin:0;font-size:1.25rem}
+#done{background:var(--mint);color:#14261b;font-weight:700}
+#brand-prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px;margin-top:8px}
+#brand-prices label{font-size:.82rem;text-align:center;color:var(--muted)}
+#brand-prices input{padding:6px 2px;margin-top:6px;text-align:center;color:var(--mint);font-weight:650}
+#brand-prices input::placeholder{color:#f0fff5;opacity:1}
+#coverage:empty,#comparison:empty{display:none}
+#comparison{margin-bottom:12px}
+.qty{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:.88rem}
+.qty span{flex:1}
+.qty button{width:40px;padding:0;font-size:1.2rem}
+.qty input[type=number]{width:48px;text-align:center;padding:4px;appearance:textfield}
+.qty input::-webkit-inner-spin-button{appearance:none}
+#offers summary{font-weight:500}
+#offers .note{font-size:.8rem}
 </style>
 </head>
 <body>
 <main>
-<header><div class="brand"><img src="data:image/webp;base64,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" width="192" height="192" alt=""><h1>PumpMath</h1></div><span id="current-price"></span></header>
+<header><div class="brand"><img src="data:image/webp;base64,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" width="192" height="192" alt=""><h1>PumpMath</h1></div><button id="open-settings" aria-label="Settings" type="button" aria-haspopup="dialog">Settings</button></header>
 <div class="estimates" id="results" aria-live="polite"></div>
-<div id="coverage"></div><section class="inputs" aria-label="Fuel and discounts">
+<div id="comparison" aria-live="polite"></div>
+<section id="station"><div class="reference">
+<div class="price-controls">
+<h2>Fuel price (S$/L)</h2>
+<button type="button" id="refresh" aria-label="Refresh prices" title="Refresh prices"><span aria-hidden="true">↻</span></button>
+<select aria-label="Fuel grade" id="grade">
+<option>92</option><option selected>95</option><option>98</option><option>Premium</option><option>Diesel</option>
+</select>
+</div>
+<div id="brand-prices"></div>
+<p class="note"><a href="https://www.motorist.sg/petrol-prices" target="_blank" rel="noopener">Motorist</a> · <span id="checked" role="status"></span></p>
+<p class="note" id="coverage"></p>
+</div>
+</section>
+<dialog class="inputs" id="preferences" aria-labelledby="settings-title">
+<div class="bar"><h2 id="settings-title">Settings</h2><button id="done" type="button">Done</button></div>
 <div class="tank-label"><label for="fuel-percent">Fuel in tank (%)</label><output id="fuel-value" for="fuel fuel-percent"></output></div>
 <div class="tank-row">
 <div class="track">
@@ -144,23 +179,10 @@ section{padding:18px;border-radius:19px}
 <details class="panel" id="custom"><summary>Try a pump amount<small id="custom-label"></small></summary>
 <label class="field">Try a different pump amount (S$)
 <input id="pump-amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 70"></label>
-<div id="comparison" aria-live="polite"></div>
+
 </details>
 
-<details class="panel" id="station"><summary>Fuel price<small id="station-label"></small></summary><div class="reference">
-<div class="price-controls">
-<h2>Fuel price (S$/L)</h2>
-<button type="button" id="refresh" aria-label="Refresh prices" title="Refresh prices"><span aria-hidden="true">↻</span></button>
-<select aria-label="Fuel grade" id="grade">
-<option>92</option><option selected>95</option><option>98</option><option>Premium</option><option>Diesel</option>
-</select>
-</div>
-<p class="note">Tick the brands you can visit. Enter a price to override the reference for this grade. Clear it to resume updates.</p><div id="brand-prices"></div>
-<p class="note"><a href="https://www.motorist.sg/petrol-prices" target="_blank" rel="noopener">Motorist</a> · <span id="checked" role="status"></span></p>
-<p class="note" id="selection" role="status" hidden></p>
-</div>
-</details>
-<details class="panel" id="vouchers"><summary>Membership &amp; coupons<small id="vouchers-label"></small></summary><p class="note">Set membership and coupons separately for each brand. Confirm temporary promotions here for your station. They reset on grade change. For a member offer, select the membership too. Refresh updates prices only.</p>
+<details class="panel" id="vouchers"><summary>Membership &amp; coupons<small id="vouchers-label"></small></summary><p class="note">Enter how many vouchers you have. Each fill uses one type only. Promotions reset when you change grade.</p>
 <div id="offers"></div></details>
 <details class="panel" id="payment"><summary>Cards & miles<small id="payment-label"></small></summary><fieldset><legend>Which cards can you use?</legend>
 <div class="coupons" id="wallet"></div>
@@ -177,20 +199,22 @@ section{padding:18px;border-radius:19px}
 </div></fieldset>
 </details>
 
-</section>
+</dialog>
 </main>
 <script>
 const get = id => document.getElementById(id);
+get('open-settings').onclick=()=>get('preferences').showModal();
+get('done').onclick=()=>get('preferences').close();
 const money = value => 'S$' + (value / 100).toLocaleString('en-SG', {
   minimumFractionDigits: 2, maximumFractionDigits: 2
 });
 const litres = value => value.toLocaleString('en-SG', {maximumFractionDigits: 2});
 
-function discounts(gross, percentage, couponCents, thresholdCents) {
+function discounts(gross, percentage, couponCents, thresholdCents, count=0) {
   const percentageSavings = Math.round(gross * Math.round(percentage * 100) / 10000);
-  const uses = Math.floor(gross / thresholdCents);
+  const uses = Math.min(count, Math.floor(gross / thresholdCents));
   const extraSavings = Math.min(gross - percentageSavings, uses * couponCents);
-  return {percentageSavings, extraSavings, payable: gross - percentageSavings - extraSavings};
+  return {uses, percentageSavings, extraSavings, payable: gross - percentageSavings - extraSavings};
 }
 
 
@@ -202,7 +226,7 @@ function breakdown(offer, percentage, current, price, fullGross) {
   const added = gross === fullGross ? 59 - current : gross / price;
   const saved = gross - payable;
 
-  const couponName = coupon ? 'Use ' + money(coupon.discount) + ' off every ' + money(coupon.threshold) : '';
+  const couponName = coupon ? 'Use ' + offer.uses + ' × ' + money(coupon.discount) + ' off ' + money(coupon.threshold) : '';
   return `<p>${litres(added)} L added · ${litres(current + added)} L in tank (${Math.round((current + added) / 59 * 100)}%)</p>
     ${coupon ? '<p><strong>' + couponName + '</strong></p>' : ''}
     <dl>
@@ -251,6 +275,14 @@ const grade=get('grade'),refresh=get('refresh');
 let referenceData;
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Singapore'});
 const inDates=(start,end)=>today()>=start && today()<=end;
+const quantity=(id,label)=>`<div class="qty"><span>${label}</span><button type="button" data-counter="${id}" data-step="-1" aria-label="Remove one ${label}">−</button><input aria-label="${label} quantity" type="number" inputmode="numeric" min="0" step="1" value="0" id="${id}"><button type="button" data-counter="${id}" data-step="1" aria-label="Add one ${label}">+</button></div>`;
+get('offers').addEventListener('click',event=>{
+  const {counter,step}=event.target.dataset;
+  if(!counter)return;
+  const el=get(counter);
+  el.value=Math.max(0,Math.floor(el.valueAsNumber||0)+Number(step));
+  render();
+});
 const tick=(id,label,on=false)=>`<label><input type="checkbox" id="${id}" ${on?'checked':''}>${label}</label>`;
 const num=(id,label,v='',max=100,min=0)=>`<input type="number" id="${id}" aria-label="${label}" step="0.01" min="${min}" max="${max}" value="${v}" inputmode="decimal">`;
 const field=(id,label,v,max,min)=>`<label class="field">${label}${num(id,label,v,max,min)}</label>`;
@@ -263,11 +295,11 @@ const read=(id,fallback=NaN)=>{
 cards.forEach(([name],i)=>get('wallet').insertAdjacentHTML('beforeend',tick('card'+i,name,i===5)));
 brands.forEach((b,j)=>{
   const [,note,url]=programmes[b];
-  get('brand-prices').insertAdjacentHTML('beforeend',`<div class="brandLine">${tick(b+'use',b,true)}${num(b+'price',b+' price per litre','',99,0.01)}</div>`);
+  get('brand-prices').insertAdjacentHTML('beforeend',`<label>${b}${num(b+'price',b+' price per litre','',99,0.01)}</label>`);
   get('offers').insertAdjacentHTML('beforeend',`<details><summary id="${b}summary">${b}</summary>
-  <div class="coupons">${tick(b+'member',memberships[j],j===0)}</div>
-  <p class="note">${note} ${url?'<a target="_blank" rel="noopener" href="'+url+'">Terms</a>':''}</p>
-  <div class="brandLine"><span>Standard discount (%)</span>${num(b+'rate',b+' base discount')}</div>
+  <div class="coupons">${tick(b+'use','Compare '+b,true)}${tick(b+'member',memberships[j],j===0)}</div>
+  <details><summary>Discount details</summary><p class="note">${note} ${url?'<a target="_blank" rel="noopener" href="'+url+'">Terms</a>':''}</p>
+  <div class="brandLine"><span>Standard discount (%)</span>${num(b+'rate',b+' base discount')}</div></details>
   <div class="coupons">${tick(b+'promo','Temporary promotion')}</div>
   <div id="${b}promoBox" hidden>
     <div class="brandLine"><span>Total promotion (%)</span>${num(b+'percent',b+' promotion rate',j<2?23:'')}</div>
@@ -278,14 +310,14 @@ brands.forEach((b,j)=>{
   ${b==='Sinopec'?'<div id="bukit"><div class="coupons">'+tick('bt','Bukit Timah only · confirm 31% off')+'</div><p class="note">Reported 1 Dec 2026 – 3 Jan 2027. Verify at station. <a href="https://spill.sg/p/sinopec-31-off-petrol-and-diesel-at-bukit-timah-2026-12-01">Offer report</a></p></div>':''}
   <div id="${b}coupons"><p>Coupons at ${b}</p>
     ${b==='Shell'?'<p class="note" id="shell-grade"></p>':''}
-    <div class="coupons">${b==='Shell'?shellCoupons.map(c=>tick(c.id,'$'+c.discount/100+' off $80 · '+c.fuel)).join(''):tick(b+'four','$4 off $60')+tick(b+'five','$5 off $70')}${tick(b+'other','Custom')}</div>
+    <div class="quantities">${b==='Shell'?shellCoupons.map(c=>quantity(c.id,'$'+c.discount/100+' off $80 · '+c.fuel)).join(''):quantity(b+'four','$4 off $60')+quantity(b+'five','$5 off $70')}${quantity(b+'other','Custom')}</div>
     <div class="extra" id="${b}custom">${field(b+'extra','S$ off',4,999,0.01)}${field(b+'basis','Every S$',60,999,1)}</div>
-    <p class="note">One coupon type per fill, repeated for each qualifying amount before discounts.</p>
+
   </div>
-  ${b==='Shell'?'<p class="note" id="shell-note">The <a href="https://www.uob.com.sg/personal/cards/rewards/ladys-card/index.page">Lady’s Card page</a> lists Shell under Transport, but <a href="https://www.uob.com.sg/personal/cards/card-privileges/fuel-power-shell.page">UOB’s Shell terms</a> exclude UNI$. Set MPD to 0 below to exclude these miles.</p>':''}
+  <details><summary>Card rates</summary>${b==='Shell'?'<p class="note" id="shell-note">The <a href="https://www.uob.com.sg/personal/cards/rewards/ladys-card/index.page">Lady’s Card page</a> lists Shell under Transport, but <a href="https://www.uob.com.sg/personal/cards/card-privileges/fuel-power-shell.page">UOB’s Shell terms</a> exclude UNI$. Set MPD to 0 below to exclude these miles.</p>':''}
   <p class="note">Card totals include membership. Clear overrides to use suggested rates. Unknown discounts count as zero.</p>
   ${cards.map(([name],i)=>`<div class="cardRow" id="${b}row${i}"><strong>${name}</strong>${field(b+'off'+i,'Total % off')}${field(b+'earn'+i,'MPD')}</div>`).join('')}
-  </details>`);
+  </details></details>`);
 });
 function settings(b,ids) {
   const member=checked(b+'member'), diesel=grade.value==='Diesel';
@@ -295,20 +327,24 @@ function settings(b,ids) {
   get(b+'promoBox').hidden=!promo||bt;
   get(b+'promo').disabled=bt;
   get(b+'coupons').hidden=!stack;
-  get(b+'custom').hidden=!checked(b+'other');
+  get(b+'custom').hidden=!read(b+'other',0);
   const coupons=[];
+  const addCoupon=(id,c)=>{
+    const count=read(id,0);
+    if(stack && count!==0)coupons.push({...c,count});
+  };
   if(b==='Shell'){
     const fuel=shellFuel();
     get('shell-grade').textContent=(fuel?'Showing '+fuel+' coupons. ':'No preset coupons for this grade. ')+'FuelSave covers petrol 95 and 98. Select Premium for V-Power.';
     for(const c of shellCoupons){
       get(c.id).parentElement.hidden=c.fuel!==fuel;
-      if(stack && c.fuel===fuel && checked(c.id)) coupons.push({...c,threshold:8000});
+      if(c.fuel===fuel) addCoupon(c.id,{...c,threshold:8000});
     }
   }else if(stack){
-    if(checked(b+'four')) coupons.push({threshold:6000,discount:400});
-    if(checked(b+'five')) coupons.push({threshold:7000,discount:500});
+    addCoupon(b+'four',{threshold:6000,discount:400});
+    addCoupon(b+'five',{threshold:7000,discount:500});
   }
-  if(stack && checked(b+'other')) coupons.push({threshold:Math.round(read(b+'basis')*100),discount:Math.round(read(b+'extra')*100)});
+  addCoupon(b+'other',{threshold:Math.round(read(b+'basis')*100),discount:Math.round(read(b+'extra')*100)});
   const defaultRate=diesel?0:member?programmes[b][0]||0:['Esso','Shell','SPC'].includes(b)?5:0;
   get(b+'rate').placeholder=defaultRate;
   get(b+'rate').disabled=promo;
@@ -316,6 +352,7 @@ function settings(b,ids) {
   const special=bt?31:read(b+'percent');
   const manual=read(b+'price');
   const ref=Number(referenceData?.prices?.[grade.value]?.[b]);
+  get(b+'price').parentElement.hidden=!checked(b+'use');
   get(b+'price').placeholder=ref>0?ref.toFixed(2):'—';
   const price=Math.round(read(b+'price',ref)*100);
   const choices=[];
@@ -342,13 +379,13 @@ function settings(b,ids) {
       bank:b==='SPC'&&uob&&!promo&&!get('bankBox').hidden&&checked('bank')});
   });
   if(!ids.length)choices.push({name:'No card',rate:promo?special:base,earn:0,block:1});
-  const valid=choices.every(c=>Number.isFinite(c.rate+c.earn)) && coupons.every(c=>c.threshold>0&&c.discount>0);
-  const tags=[member?'Member':'',promo?(Number.isFinite(special)?special+'% promo':'Enter promo rate'):'',...coupons.filter(c=>c.threshold&&c.discount).map(c=>'$'+c.discount/100+' off $'+c.threshold/100),choices.some(c=>c.bank)?'UOB offer':''].filter(Boolean);
+  const valid=choices.every(c=>Number.isFinite(c.rate+c.earn)) && coupons.every(c=>Number.isSafeInteger(c.count)&&c.count>0&&c.threshold>0&&c.discount>0);
+  const tags=[member?'Member':'',promo?(Number.isFinite(special)?special+'% promo':'Enter promo rate'):'',...coupons.filter(c=>c.threshold&&c.discount).map(c=>c.count+' × $'+c.discount/100+' off $'+c.threshold/100),choices.some(c=>c.bank)?'UOB offer':''].filter(Boolean);
   get(b+'summary').textContent=b+(checked(b+'use')?'':' (excluded)')+' · '+(tags.join(' · ')||'Standard');
   return {b,brand:bt?'Sinopec Bukit Timah':b,member,promo,coupons,choices,valid,price,manual:Number.isFinite(manual),tags};
 }
 function calculate(shop,card,gross,coupon,value){
-  const d=discounts(gross,card.rate,coupon?.discount||0,coupon?.threshold||1);
+  const d=discounts(gross,card.rate,coupon?.discount||0,coupon?.threshold||1,coupon?.count);
   const bank=card.bank?Math.floor(d.payable/5100)*300:0;
   const payable=d.payable-bank;
   const miles=Math.floor(Math.floor(payable/card.block)*card.block*Math.round(card.earn*100)/10000);
@@ -374,16 +411,13 @@ function compare(shop,room,value,requested){
       if(requested!=null)continue;
       // Within each coupon band find UOB's net-spend thresholds after coupons.
       const step=coupon?.threshold||full+1;
-      if(coupon && step<100 && !card.bank){
-        const top=Math.floor(full/step)*step;
-        if(top && top<full)add(top);
-        continue;
-      }
-      for(let start=0;start<full;start+=step){
-        const end=Math.min(start+step-1,full);
+      const bands=Math.min(coupon?.count||0,Math.floor(full/step));
+      for(let band=0;band<=bands;band++){
+        const start=band*step;
+        const end=band===bands?full:Math.min(start+step-1,full);
         if(start)add(start);
         if(!card.bank)continue;
-        const net=g=>discounts(g,card.rate,coupon?.discount||0,step).payable;
+        const net=g=>discounts(g,card.rate,coupon?.discount||0,step,coupon?.count).payable;
         for(let n=(Math.floor(net(start)/5100)+1)*5100;n<=net(end);n+=5100){
           let lo=start,hi=end;
           while(lo<hi){const mid=Math.floor((lo+hi)/2);if(net(mid)>=n)hi=mid;else lo=mid+1;}
@@ -400,13 +434,13 @@ function compare(shop,room,value,requested){
 function result(r,title,current,value,alternatives,highlight=false){
   const {shop,card,offer,volume,miles,full}=r;
   const perks=[shop.member?memberships[brands.indexOf(shop.b)]:'',shop.promo?card.rate+'% promo':'',
-    offer.coupon?Math.floor(offer.gross/offer.coupon.threshold)+' × '+money(offer.coupon.discount)+(offer.coupon.fuel?' '+offer.coupon.fuel:'')+' coupon':'',
+    offer.coupon?offer.uses+' × '+money(offer.coupon.discount)+(offer.coupon.fuel?' '+offer.coupon.fuel:'')+' coupon':'',
     offer.bank?money(offer.bank)+' UOB offer':''].filter(Boolean);
   return `<section class="${highlight?'total':''}"><h2>${title} · ${shop.brand}</h2>
     <output class="amount">${money(offer.gross)}</output>
-    <p class="pick">Pump ${litres(volume)} L · ${Math.round((current+volume)/59*100)}% after · ${money(shop.price)}/L</p>
+    <p class="pick">${litres(volume)} L · ${Math.round((current+volume)/59*100)}% full after filling</p>
     <div class="metrics"><span>You pay<b>${money(offer.payable)}</b></span><span>Total savings<b>${savingsPct(offer)}</b></span>${rewardMetrics({...card,miles},value)}</div>
-    <p class="pick"><strong>${card.name}</strong> · ${card.rate}% off</p>
+    <p class="pick"><strong>${card.name}</strong></p>
     ${shop.b==='Shell'&&card.lady&&card.earn>0?'<p class="pick">Shell miles are uncertain. See Membership &amp; coupons → Shell.</p>':''}
     ${perks.length?'<p class="pick">'+perks.join(' · ')+'</p>':''}
     <details><summary>Breakdown &amp; comparison</summary>
@@ -434,10 +468,10 @@ function render(){
   comparison.replaceChildren();
   get('payment-label').textContent=ids.map(i=>cards[i][0]).join(', ')||'No cards';
   get('custom-label').textContent=amount.value?'S$'+amount.value:'';
-  get('station-label').textContent=grade.value+' · '+shops.map(s=>s.b+' '+money(s.price)+(s.manual?'*':'')).join(' · ');
-  get('current-price').textContent=grade.value+' · '+shops.length+(shops.length===1?' brand':' brands');
-  get('vouchers-label').textContent=selected.filter(s=>s.tags.length).map(s=>get(s.b+'summary').textContent).join(' / ')||'Add memberships and offers';
-  get('coverage').textContent=[skipped.length?'Skipped '+skipped.join(', ')+'.':'',shops.some(s=>s.manual)?'* Manual price.':'','Check local promos under Membership & coupons.'].join(' ').trim();
+  get('open-settings').textContent='Settings · '+field.value+'% fuel';
+  const count=selected.flatMap(s=>s.coupons).reduce((n,c)=>n+(c.count||0),0);
+  get('vouchers-label').textContent=selected.filter(s=>s.member).length+' memberships · '+count+' active vouchers';
+  get('coverage').textContent=[skipped.length?'Skipped '+skipped.join(', ')+'.':'',shops.some(s=>s.manual)?'* Manual price.':'',''].join(' ').trim();
   if(!field.validity.valid||!Number.isFinite(value)){results.textContent='Check fuel level and CPM.';return;}
   if(current>=59){results.textContent='Your tank is full.';return;}
   if(!shops.length){results.textContent=refresh.disabled?'Checking prices…':'Choose brands and enter missing prices or rates below.';return;}
@@ -452,7 +486,7 @@ function render(){
   else if(amount.value!==''){
     const request=Math.round(amount.valueAsNumber*100);
     const trials=shops.map(s=>compare(s,room,value,request).fill).sort((a,b)=>a.unit-b.unit||b.volume-a.volume);
-    comparison.innerHTML=(trials.some(t=>t.full<request)?'<p>Amounts capped at tank capacity.</p>':'')+result(trials[0],'Best per litre',current,value,trials);
+    comparison.innerHTML=(trials.some(t=>t.full<request)?'<p>Amounts capped at tank capacity.</p>':'')+result(trials[0],'Custom amount',current,value,trials);
   }
 }
 async function refreshPrices() {
