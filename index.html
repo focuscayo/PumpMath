@@ -239,6 +239,13 @@ function rewardMetrics(card, value) {
     '<span title="Your valuation in Singapore cents per mile">CPM<b>'+value+'¢</b></span>';
 }
 const brands=Object.keys(programmes);
+const shellFuel=()=>grade.value==='Premium'?'V-Power':['95','98'].includes(grade.value)?'FuelSave':'';
+const shellCoupons=[
+  {id:'ShellVP8',fuel:'V-Power',discount:800},
+  {id:'ShellFS6',fuel:'FuelSave',discount:600},
+  {id:'ShellVP4',fuel:'V-Power',discount:400},
+  {id:'ShellFS3',fuel:'FuelSave',discount:300}
+];
 const memberships=['Esso Smiles','Shell GO+','SPC&U','Caltex Link Rewards','Sinopec member'];
 const grade=get('grade'),refresh=get('refresh');
 let referenceData;
@@ -270,7 +277,8 @@ brands.forEach((b,j)=>{
   ${b==='SPC'?'<div id="bankBox"><div class="coupons">'+tick('bank','Physical UOB card · $3 off every $51 net',true)+'</div><p class="note">After discounts and coupons, through 31 Dec 2026. <a href="https://www.uob.com.sg/personal/cards/card-privileges/fuel-power-spc.page">UOB terms</a></p></div>':''}
   ${b==='Sinopec'?'<div id="bukit"><div class="coupons">'+tick('bt','Bukit Timah only · confirm 31% off')+'</div><p class="note">Reported 1 Dec 2026 – 3 Jan 2027. Verify at station. <a href="https://spill.sg/p/sinopec-31-off-petrol-and-diesel-at-bukit-timah-2026-12-01">Offer report</a></p></div>':''}
   <div id="${b}coupons"><p>Coupons at ${b}</p>
-    <div class="coupons">${tick(b+'four','$4 off $60')}${tick(b+'five','$5 off $70')}${tick(b+'other','Custom')}</div>
+    ${b==='Shell'?'<p class="note" id="shell-grade"></p>':''}
+    <div class="coupons">${b==='Shell'?shellCoupons.map(c=>tick(c.id,'$'+c.discount/100+' off $80 · '+c.fuel)).join(''):tick(b+'four','$4 off $60')+tick(b+'five','$5 off $70')}${tick(b+'other','Custom')}</div>
     <div class="extra" id="${b}custom">${field(b+'extra','S$ off',4,999,0.01)}${field(b+'basis','Every S$',60,999,1)}</div>
     <p class="note">One coupon type per fill, repeated for each qualifying amount before discounts.</p>
   </div>
@@ -289,8 +297,17 @@ function settings(b,ids) {
   get(b+'coupons').hidden=!stack;
   get(b+'custom').hidden=!checked(b+'other');
   const coupons=[];
-  if(stack && checked(b+'four')) coupons.push({threshold:6000,discount:400});
-  if(stack && checked(b+'five')) coupons.push({threshold:7000,discount:500});
+  if(b==='Shell'){
+    const fuel=shellFuel();
+    get('shell-grade').textContent=(fuel?'Showing '+fuel+' coupons. ':'No preset coupons for this grade. ')+'FuelSave covers petrol 95 and 98. Select Premium for V-Power.';
+    for(const c of shellCoupons){
+      get(c.id).parentElement.hidden=c.fuel!==fuel;
+      if(stack && c.fuel===fuel && checked(c.id)) coupons.push({...c,threshold:8000});
+    }
+  }else if(stack){
+    if(checked(b+'four')) coupons.push({threshold:6000,discount:400});
+    if(checked(b+'five')) coupons.push({threshold:7000,discount:500});
+  }
   if(stack && checked(b+'other')) coupons.push({threshold:Math.round(read(b+'basis')*100),discount:Math.round(read(b+'extra')*100)});
   const defaultRate=diesel?0:member?programmes[b][0]||0:['Esso','Shell','SPC'].includes(b)?5:0;
   get(b+'rate').placeholder=defaultRate;
@@ -383,7 +400,7 @@ function compare(shop,room,value,requested){
 function result(r,title,current,value,alternatives,highlight=false){
   const {shop,card,offer,volume,miles,full}=r;
   const perks=[shop.member?memberships[brands.indexOf(shop.b)]:'',shop.promo?card.rate+'% promo':'',
-    offer.coupon?Math.floor(offer.gross/offer.coupon.threshold)+' × '+money(offer.coupon.discount)+' coupon':'',
+    offer.coupon?Math.floor(offer.gross/offer.coupon.threshold)+' × '+money(offer.coupon.discount)+(offer.coupon.fuel?' '+offer.coupon.fuel:'')+' coupon':'',
     offer.bank?money(offer.bank)+' UOB offer':''].filter(Boolean);
   return `<section class="${highlight?'total':''}"><h2>${title} · ${shop.brand}</h2>
     <output class="amount">${money(offer.gross)}</output>
