@@ -121,8 +121,8 @@ section{padding:18px;border-radius:19px}
 #results details summary{padding:6px 0}
 #coverage{font-size:.83rem;color:var(--muted);margin:0 0 12px;line-height:1.5}
 @media(max-width:540px){
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 6px}
-.metrics span:nth-child(-n+2){grid-column:span 3;display:flex;align-items:center;justify-content:space-between;font-size:.92rem;border-bottom:1px solid currentColor;padding-bottom:5px}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 6px}
+.metrics span:nth-child(-n+2){grid-column:span 2;display:flex;align-items:center;justify-content:space-between;font-size:.92rem;border-bottom:1px solid currentColor;padding-bottom:5px}
 .metrics span:first-child b{font-size:1.2rem}
 }
 #done,.qty button{font:inherit;font-size:.9rem;border:1px solid var(--edge);background:#20372d;color:var(--mint);border-radius:13px;padding:0 14px;min-height:44px;cursor:pointer}
@@ -161,7 +161,14 @@ nav button:hover{background:#28445f}
 #comparison .amount{color:var(--mint);font-size:2rem}
 #station .note{font-size:.78rem}
 .panel small{padding:10px 0 0}
-@media(min-width:680px){.tools{grid-template-columns:1.4fr 1fr}#custom{flex-direction:column;align-items:stretch;justify-content:center}#custom input{width:100%}}
+.trial{margin-top:10px}
+.promoLine,.promoLine label,.promoLine span{display:flex;align-items:center;gap:7px}
+.promoLine{margin-top:12px;justify-content:space-between;font-size:.9rem}
+.promoLine input[type=number]{width:80px;text-align:center}
+.promoLine input:disabled{opacity:.55}
+#offers>details{border:1px solid var(--edge);border-radius:16px;padding:14px;background:#13251e}
+#offers>details>summary{font-size:.95rem;font-weight:650}
+#offers>details[open]>summary{color:var(--mint)}
 @media(max-width:360px){header h1{font-size:1.25rem}.brand img{width:27px}nav button{min-width:48px;padding:5px 7px}}
 </style>
 </head>
@@ -180,10 +187,7 @@ nav button:hover{background:#28445f}
 </div>
 
 </section>
-<section id="custom"><label for="pump-amount">Try a pump amount (S$)</label>
-<input id="pump-amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 70"></section>
 </div>
-<div id="comparison" aria-live="polite"></div>
 <section id="station"><div class="reference">
 <div class="price-controls">
 <h2>Fuel price (S$/L)</h2>
@@ -197,6 +201,10 @@ nav button:hover{background:#28445f}
 <p class="note" id="coverage"></p>
 </div>
 </section>
+<div class="tools trial"><section id="custom"><label for="pump-amount">Try a pump amount (S$)</label>
+<input id="pump-amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 70"></section>
+</div>
+<div id="comparison" aria-live="polite"></div>
 <dialog class="inputs" id="preferences" aria-labelledby="settings-title">
 <div class="bar"><h2 id="settings-title"></h2><button id="done" type="button">Done</button></div>
 <div class="panel" id="vouchers" hidden><small id="vouchers-label"></small><p class="note">Enter how many vouchers you have. Each fill uses one type only. Promotions reset when you change grade.</p>
@@ -205,13 +213,9 @@ nav button:hover{background:#28445f}
 <div class="coupons" id="wallet"></div>
 <div id="category" class="coupons"><label><input type="checkbox" id="transport" checked>Transport category</label></div>
 <p id="cap" class="note">Assumes eligible spend within the S$750 monthly Transport cap. Switch off for the base rate. <a href="https://www.uob.com.sg/assets/pdfs/ladys-cards-tcs.pdf">UOB terms</a></p>
-<p class="note">Adjust each card’s discount and miles under Vouchers for that brand.</p>
 <div id="valuation" hidden>
-<label class="field">Value per mile (CPM, Singapore cents)
-<input id="mile-value" type="number" step="0.01" min="0" max="100" value="1.5" inputmode="decimal" required></label>
-<p class="note">MPD is the card’s miles per dollar. Estimated miles reflect earning blocks. CPM is your valuation in cents per mile, used to rank cards. Enter 0 to compare cash only. Total % includes station, membership and card discounts before coupons. Check that each card accepts your coupons.</p>
 <details><summary>How estimates work</summary>
-<p>December 2026 petrol estimates assume eligible physical cards and membership at the cashier. Check grade, caps and exclusions. Enter 0 miles for ineligible spend. Miles use the amount charged, with S$5 blocks for DBS Altitude and UOB Lady’s Solitaire. Actual points and rounding may differ. Excludes later rebates, loyalty points and transfer fees.</p>
+<p>December 2026 petrol estimates assume eligible physical cards and membership at the cashier. Check grade, caps and exclusions. Miles use the amount charged, with S$5 blocks for DBS Altitude and UOB Lady’s Solitaire. Actual points and rounding may differ. Excludes later rebates, loyalty points and transfer fees.</p>
 <p>Check rates with <a href="https://www.dbs.com.sg/altitude">DBS</a>, <a href="https://www.americanexpress.com/sg/credit-cards/singapore-airlines-pps-club/">Amex PPS</a> (first S$3,800/month), <a href="https://www.citibank.com.sg/pdf/0225/Citi_PremierMiles_Cardmembers_Agreement.pdf">Citi</a> and <a href="https://www.uob.com.sg/personal/cards/card-privileges/fuel-power-shell.page">UOB</a>. Lady’s Solitaire uses the <a href="https://www.uob.com.sg/personal/cards/rewards/ladys-card/index.page">Transport merchant list</a> for Esso, Shell, Caltex and SPC. Other cards at SPC default to zero miles. Edit MPD by brand if needed.</p></details>
 </div></fieldset>
 </div>
@@ -223,6 +227,7 @@ for(const id of ['vouchers','payment']){
   const button=get('open-'+id);
   button.onclick=()=>{
     get('vouchers').hidden=id!=='vouchers';
+    if(id==='vouchers')for(const brand of ['Esso','Shell'])get(brand+'group').open=true;
     get('payment').hidden=id!=='payment';
     get('settings-title').textContent=button.getAttribute('aria-label');
     get('preferences').showModal();
@@ -280,12 +285,11 @@ const cards = [
   ['UOB One',0,{Shell:17}],
   ['UOB Lady’s Solitaire',4,{Shell:14},500],
   ['UOB Preferred Platinum Visa',0,{Shell:14}],
-  ['Custom card',0,{}]
+  ['Other card',0,{}]
 ];
-function rewardMetrics(card, value) {
+function rewardMetrics(card) {
   return '<span title="Miles per Singapore dollar">MPD<b>'+card.earn+'</b></span>'+
-    '<span>Est. miles<b>'+card.miles.toLocaleString("en-SG")+'</b></span>'+
-    '<span title="Your valuation in Singapore cents per mile">CPM<b>'+value+'¢</b></span>';
+    '<span>Est. miles<b>'+card.miles.toLocaleString("en-SG")+'</b></span>';
 }
 const brands=Object.keys(programmes);
 const shellFuel=()=>grade.value==='Premium'?'V-Power':['95','98'].includes(grade.value)?'FuelSave':'';
@@ -321,14 +325,13 @@ cards.forEach(([name],i)=>get('wallet').insertAdjacentHTML('beforeend',tick('car
 brands.forEach((b,j)=>{
   const [,note,url]=programmes[b];
   get('brand-prices').insertAdjacentHTML('beforeend',`<label>${b}${num(b+'price',b+' price per litre','',99,0.01)}</label>`);
-  get('offers').insertAdjacentHTML('beforeend',`<details><summary id="${b}summary">${b}</summary>
+  get('offers').insertAdjacentHTML('beforeend',`<details id="${b}group" ${j<2?"open":""}><summary id="${b}summary">${b}</summary>
   <div class="coupons">${tick(b+'use','Compare '+b,true)}${tick(b+'member',memberships[j],j===0)}</div>
   <details><summary>Discount details</summary><p class="note">${note} ${url?'<a target="_blank" rel="noopener" href="'+url+'">Terms</a>':''}</p>
   <div class="brandLine"><span>Standard discount (%)</span>${num(b+'rate',b+' base discount')}</div></details>
-  <div class="coupons">${tick(b+'promo','Temporary promotion')}</div>
+  <div class="promoLine">${tick(b+'promo','Promotional rate')}<span>${num(b+'percent',b+' promotional rate (%)',j<2?23:'')} %</span></div>
   <div id="${b}promoBox" hidden>
-    <div class="brandLine"><span>Total promotion (%)</span>${num(b+'percent',b+' promotion rate',j<2?23:'')}</div>
-    <p class="note">Replaces standard and card discounts. Confirm eligibility for this grade and payment method.</p>
+    <p class="note">Replaces the usual station and card discounts.</p>
     <div class="coupons">${tick(b+'stack','Coupons also accepted')}</div>
   </div>
   ${b==='SPC'?'<div id="bankBox"><div class="coupons">'+tick('bank','Physical UOB card · $3 off every $51 net',true)+'</div><p class="note">After discounts and coupons, through 31 Dec 2026. <a href="https://www.uob.com.sg/personal/cards/card-privileges/fuel-power-spc.page">UOB terms</a></p></div>':''}
@@ -339,10 +342,7 @@ brands.forEach((b,j)=>{
     <div class="extra" id="${b}custom">${field(b+'extra','S$ off',4,999,0.01)}${field(b+'basis','Every S$',60,999,1)}</div>
 
   </div>
-  <details><summary>Card rates</summary>${b==='Shell'?'<p class="note" id="shell-note">The <a href="https://www.uob.com.sg/personal/cards/rewards/ladys-card/index.page">Lady’s Card page</a> lists Shell under Transport, but <a href="https://www.uob.com.sg/personal/cards/card-privileges/fuel-power-shell.page">UOB’s Shell terms</a> exclude UNI$. Set MPD to 0 below to exclude these miles.</p>':''}
-  <p class="note">Card totals include membership. Clear overrides to use suggested rates. Unknown discounts count as zero.</p>
-  ${cards.map(([name],i)=>`<div class="cardRow" id="${b}row${i}"><strong>${name}</strong>${field(b+'off'+i,'Total % off')}${field(b+'earn'+i,'MPD')}</div>`).join('')}
-  </details></details>`);
+  </details>`);
 });
 function settings(b,ids) {
   const member=checked(b+'member'), diesel=grade.value==='Diesel';
@@ -351,6 +351,8 @@ function settings(b,ids) {
   const stack=!promo||(!bt&&checked(b+'stack'));
   get(b+'promoBox').hidden=!promo||bt;
   get(b+'promo').disabled=bt;
+  get(b+'percent').disabled=bt || !promo;
+  get(b+'percent').placeholder='0';
   get(b+'coupons').hidden=!stack;
   get(b+'custom').hidden=!read(b+'other',0);
   const coupons=[];
@@ -382,7 +384,6 @@ function settings(b,ids) {
   const price=Math.round(read(b+'price',ref)*100);
   const choices=[];
   cards.forEach(([name,earn,rates,block=1],i)=>{
-    get(b+'row'+i).hidden=!ids.includes(i);
     if(!ids.includes(i))return;
     const uob=i>=4&&i<=6;
     let rate=base;
@@ -397,10 +398,7 @@ function settings(b,ids) {
       earn=['Esso','Shell','Caltex','SPC'].includes(b)?(checked('transport')?4:0.4):0;
     }
     if(b==='SPC' && i!==5) earn=0;
-    get(b+'off'+i).placeholder=rate;
-    get(b+'off'+i).parentElement.hidden=promo;
-    get(b+'earn'+i).placeholder=earn;
-    choices.push({lady:i===5,name,block,earn:read(b+'earn'+i,earn),rate:promo?special:read(b+'off'+i,rate),
+    choices.push({lady:i===5,name,block,earn,rate:promo?special:rate,
       bank:b==='SPC'&&uob&&!promo&&!get('bankBox').hidden&&checked('bank')});
   });
   if(!ids.length)choices.push({name:'No card',rate:promo?special:base,earn:0,block:1});
@@ -464,14 +462,14 @@ function result(r,title,current,value,alternatives,highlight=false){
   return `<section class="${highlight?'total':''}"><h2>${title} · ${shop.brand}</h2>
     <output class="amount">${money(offer.gross)}</output>
     <p class="pick">${litres(volume)} L · ${Math.round((current+volume)/59*100)}% full after filling</p>
-    <div class="metrics"><span>You pay<b>${money(offer.payable)}</b></span><span>Total savings<b>${savingsPct(offer)}</b></span>${rewardMetrics({...card,miles},value)}</div>
+    <div class="metrics"><span>You pay<b>${money(offer.payable)}</b></span><span>Total savings<b>${savingsPct(offer)}</b></span>${rewardMetrics({...card,miles})}</div>
     <p class="pick"><strong>${card.name}</strong></p>
-    ${shop.b==='Shell'&&card.lady&&card.earn>0?'<p class="pick">Shell miles are uncertain. See Vouchers → Shell.</p>':''}
+    ${shop.b==='Shell'&&card.lady&&card.earn>0?'<p class="pick">Shell miles are uncertain. UOB’s published terms differ.</p>':''}
     ${perks.length?'<p class="pick">'+perks.join(' · ')+'</p>':''}
     <details><summary>Breakdown &amp; comparison</summary>
     ${breakdown(offer,card.rate,current,shop.price,full)}
     ${shop.choices.length>1?'<p><strong>Cards at '+shop.brand+' for '+money(offer.gross)+'</strong></p>'+shop.choices.map(c=>[null,...shop.coupons].map(cp=>calculate(shop,c,offer.gross,cp,value)).sort(order)[0]).sort(order).map(x=>'<p>'+x.card.name+' · '+money(x.offer.payable)+' ('+savingsPct(x.offer)+' saved) · '+x.card.earn+' MPD · ~'+x.miles+' miles</p>').join(''):''}
-    <p>Compares full fills and eligible discount thresholds by cost per litre including your miles valuation. Prices shown are cash payments.</p>
+    <p>Compares full fills and eligible discount thresholds by cost per litre including estimated miles rewards. Prices shown are cash payments.</p>
     <div class="ranking">${alternatives.map(a=>`<div><b>${a.shop.brand} · ${a.card.name}</b><br>Pump ${money(a.offer.gross)} · ${litres(a.volume)} L<br>Pay ${money(a.offer.payable)} (${savingsPct(a.offer)} saved) · ${a.volume?money(a.offer.payable/a.volume):'—'}/L · ~${a.miles} miles<br>${a.card.rate}% off${a.shop.promo?" promo":""}${a.offer.extraSavings?" + "+money(a.offer.extraSavings)+" coupon":""}${a.offer.bank?" + "+money(a.offer.bank)+" UOB":""}</div>`).join('')}</div>
     </details></section>`;
 }
@@ -480,7 +478,6 @@ function render(){
   get('fuel-value').textContent=field.validity.valid?Math.round(current)+' of 59 L':'—';
   get('fuel').setAttribute('aria-valuetext',get('fuel').value+'% full');
   const ids=cards.map((_,i)=>i).filter(i=>checked('card'+i));
-  get('shell-note').hidden=!ids.includes(5);
   get('category').hidden=get('cap').hidden=!ids.includes(5);
   get('valuation').hidden=!ids.length;
   get('bankBox').hidden=!inDates('2026-01-01','2026-12-31')||grade.value==='Diesel'||!ids.some(i=>i>=4&&i<=6);
@@ -488,14 +485,14 @@ function render(){
   const selected=brands.map(b=>settings(b,ids)).filter(s=>checked(s.b+'use'));
   const shops=selected.filter(s=>s.price>0 && s.price<=9900 && s.valid);
   const skipped=selected.filter(s=>!shops.includes(s)).map(s=>s.b+(s.valid?' (price)':' (offer or card)'));
-  const value=ids.length?read('mile-value'):0;
+  const value=1.5; // Preserve existing miles weighting in recommendations.
   const results=get('results'),amount=get('pump-amount'),comparison=get('comparison');
   comparison.replaceChildren();
   get('payment-label').textContent=ids.map(i=>cards[i][0]).join(', ')||'No cards';
   const count=selected.flatMap(s=>s.coupons).reduce((n,c)=>n+(c.count||0),0);
   get('vouchers-label').textContent=selected.filter(s=>s.member).length+' memberships · '+count+' active vouchers';
   get('coverage').textContent=[skipped.length?'Skipped '+skipped.join(', ')+'.':'',shops.some(s=>s.manual)?'* Manual price.':'',''].join(' ').trim();
-  if(!field.validity.valid||!Number.isFinite(value)){results.textContent='Check fuel level and CPM.';return;}
+  if(!field.validity.valid){results.textContent='Check fuel level.';return;}
   if(current>=59){results.textContent='Your tank is full.';return;}
   if(!shops.length){results.textContent=refresh.disabled?'Checking prices…':'Choose brands and enter missing prices or rates below.';return;}
   const room=59-current;
@@ -549,7 +546,7 @@ const byGrade=new Map();
 let previousGrade=grade.value;
 document.querySelector('main').addEventListener('input',({target})=>{
   if(target===grade){
-    const fields=brands.flatMap(b=>['price','rate',...cards.flatMap((_,i)=>['off'+i,'earn'+i])].map(k=>b+k));
+    const fields=brands.flatMap(b=>['price','rate'].map(k=>b+k));
     byGrade.set(previousGrade,Object.fromEntries(fields.map(id=>[id,get(id).value])));
     for(const id of fields)get(id).value=byGrade.get(grade.value)?.[id]??'';
     previousGrade=grade.value;
@@ -561,7 +558,6 @@ document.querySelector('main').addEventListener('input',({target})=>{
   }
   if(target===get('fuel'))get('fuel-percent').value=target.value;
   if(target===get('fuel-percent')&&target.validity.valid)get('fuel').value=target.value;
-  if(target===get('transport'))for(const b of brands)get(b+'earn5').value='';
   render();
 });
 refreshPrices();
