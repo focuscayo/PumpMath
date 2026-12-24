@@ -167,7 +167,12 @@ nav button:hover{background:#28445f}
 .tools input[type=number],#station input[type=number],#station select{background:#102034;border-color:var(--edge)}
 .tools label{font-weight:650;font-size:.94rem}
 #custom{display:flex;align-items:center;justify-content:space-between;gap:12px}
-#custom input{width:102px;text-align:center}
+.pump-entry{position:relative;flex:0 0 136px}
+#custom input{width:100%;padding:10px 42px 10px 10px;appearance:textfield}
+#custom input::-webkit-inner-spin-button,#custom input::-webkit-outer-spin-button{appearance:none;margin:0}
+#clear-pump{position:absolute;right:0;top:0;bottom:0;width:44px;display:grid;place-items:center;border:0;border-radius:10px;cursor:pointer;background:transparent;color:#b5c8dd}
+#clear-pump[hidden]{display:none}
+#clear-pump:hover,#clear-pump:active{color:white}
 #custom input::placeholder,.gauge{color:#b5c8dd}
 .gauge span::before{background:#7ba1c9}
 .tank-row{margin-bottom:14px}
@@ -216,7 +221,8 @@ nav button:hover{background:#28445f}
 </div>
 </section>
 <div class="tools trial"><section id="custom"><label for="pump-amount">Try a pump amount (S$)</label>
-<input id="pump-amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 70"></section>
+<div class="pump-entry"><input id="pump-amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 70">
+<button type="button" id="clear-pump" aria-label="Clear pump amount" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M7 7l6 6m0-6-6 6" stroke="#102034" stroke-linecap="round" stroke-width="1.8"/></svg></button></div></section>
 </div>
 <div id="comparison" aria-live="polite"></div>
 <dialog class="inputs" id="preferences" aria-labelledby="settings-title">
@@ -237,6 +243,12 @@ nav button:hover{background:#28445f}
 </main>
 <script>
 const get = id => document.getElementById(id);
+get('clear-pump').onclick=()=>{
+  const amount=get('pump-amount');
+  amount.value='';
+  render();
+  amount.focus();
+};
 for(const id of ['vouchers','payment']){
   const button=get('open-'+id);
   button.onclick=()=>{
@@ -527,6 +539,7 @@ function render(){
   const value=1.5; // Preserve existing miles weighting in recommendations.
   const results=get('results'),amount=get('pump-amount'),comparison=get('comparison');
   const openPanels=[...document.querySelectorAll('.report[open]')].map(el=>el.closest('section').dataset.slot+'-'+el.dataset.panel);
+  get('clear-pump').hidden=amount.value==='' && !amount.validity.badInput;
   comparison.replaceChildren();
   get('payment-label').textContent=ids.map(i=>cards[i][0]).join(', ')||'No cards';
   const count=selected.flatMap(s=>s.coupons).reduce((n,c)=>n+(c.count||0),0);
