@@ -346,7 +346,7 @@ const read=(id,fallback=NaN)=>{
   if(!el.validity.valid) return NaN;
   return el.value===''?fallback:el.valueAsNumber;
 };
-cards.forEach(([name],i)=>get('wallet').insertAdjacentHTML('beforeend',tick('card'+i,name,i===6)));
+cards.forEach(([name],i)=>get('wallet').insertAdjacentHTML('beforeend',tick('card'+i,name,[0,3,6,7].includes(i))));
 brands.forEach((b,j)=>{
   const [,note,url]=programmes[b];
   get('brand-prices').insertAdjacentHTML('beforeend',`<label>${b}${num(b+'price',b+' price per litre','',99,0.01)}</label>`);
