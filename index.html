@@ -85,9 +85,23 @@ section p{margin:9px 0 0}
 details{font-size:.85rem;color:var(--muted)}
 summary{cursor:pointer}
 a{color:var(--mint)}
-.ranking{font-size:.89rem;line-height:1.5}
-.ranking div{margin-top:12px;padding-top:12px;border-top:1px solid currentColor}
-.ranking div:first-child{border:1px solid currentColor;border-radius:12px;padding:10px}
+.ranking{display:grid;gap:8px;font-size:.86rem;line-height:1.5;margin:10px 0 14px}
+.rankItem{padding:12px;border-radius:13px;color:#17232d;background:hsl(var(--tone) 64% 91%);border-left:5px solid hsl(var(--tone) 52% 36%);overflow-wrap:anywhere}
+.rankItem.best{background:#15523f;color:#f3fff9;border-color:#46c695}
+.rankTitle{display:flex;align-items:baseline;justify-content:space-between;gap:5px 10px;flex-wrap:wrap;margin-bottom:4px}
+.rankTitle strong{font-size:.95rem}
+.rankTitle b{font-size:.76rem;border-radius:20px;padding:3px 8px;background:#ffffff85;white-space:nowrap}
+.best .rankTitle b{background:#b1f7ce;color:#123c2a}
+.rankPay{font-weight:700;font-variant-numeric:tabular-nums}
+.rankNote{font-size:.82rem;line-height:1.45;margin:5px 0 10px}
+.estimates section,#comparison section{min-width:0}
+.estimates{align-items:start}
+details.report{margin-top:0;border-top:1px solid currentColor}
+details.report:first-of-type{margin-top:14px}
+details.report>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:.9rem;font-weight:650;list-style:none}
+details.report>summary::-webkit-details-marker{display:none}
+details.report>summary::after{content:'+';font-size:1.2rem;font-weight:400}
+details.report[open]>summary::after{content:'−'}
 main{padding-top:14px}
 .brand{gap:9px}.brand img{width:34px}h1{font-size:1.55rem}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0}
@@ -454,23 +468,48 @@ function compare(shop,room,value,requested){
     .sort((a,b)=>a.unit-b.unit||b.volume-a.volume||order(a,b))[0];
   return {best,fill:fills[0]};
 }
+function rankings(items,volume,byCard=false){
+  // Scores are cents per litre, including the same miles weighting as the recommendation.
+  const score=x=>byCard?(volume?x.cost/volume:0):x.unit;
+  const lowest=score(items[0]);
+  return '<div class="ranking">'+items.map(x=>{
+    const gap=Math.max(0,score(x)-lowest);
+    const best=gap<0.000001;
+    const tone=Math.round(160-150*Math.min(1,gap/30));
+    const badge=best?'Best value':gap<0.1?'&lt;0.1¢/L':'+'+gap.toFixed(1)+'¢/L';
+    const a=x.offer;
+    const extras=[x.card.rate+'% off'+(x.shop.promo?' promo':''),
+      a.extraSavings?a.uses+' × '+money(a.coupon.discount)+' coupon':'',
+      a.bank?money(a.bank)+' UOB offer':''].filter(Boolean);
+    return `<div class="rankItem ${best?'best':''}" style="--tone:${tone}">
+      <div class="rankTitle"><strong>${byCard?x.card.name:x.shop.brand}</strong><b>${badge}</b></div>
+      ${byCard?'':'<div>'+x.card.name+'</div><div>Pump '+money(a.gross)+' · '+litres(x.volume)+' L</div>'}
+      <div class="rankPay">Pay ${money(a.payable)} · ${savingsPct(a)} saved</div>
+      <div>${byCard?x.card.earn+' MPD':x.volume?money(a.payable/x.volume)+'/L cash':'—'} · ~${x.miles} miles</div>
+      <div>${extras.join(' + ')}</div>
+    </div>`;
+  }).join('')+'</div>';
+}
 function result(r,title,current,value,alternatives,highlight=false){
   const {shop,card,offer,volume,miles,full}=r;
   const perks=[shop.member?memberships[brands.indexOf(shop.b)]:'',shop.promo?card.rate+'% promo':'',
     offer.coupon?offer.uses+' × '+money(offer.coupon.discount)+(offer.coupon.fuel?' '+offer.coupon.fuel:'')+' coupon':'',
     offer.bank?money(offer.bank)+' UOB offer':''].filter(Boolean);
-  return `<section class="${highlight?'total':''}"><h2>${title} · ${shop.brand}</h2>
+  return `<section data-slot="${highlight?'main':title==='Custom amount'?'trial':'full'}" class="${highlight?'total':''}"><h2>${title} · ${shop.brand}</h2>
     <output class="amount">${money(offer.gross)}</output>
     <p class="pick">${litres(volume)} L · ${Math.round((current+volume)/59*100)}% full after filling</p>
     <div class="metrics"><span>You pay<b>${money(offer.payable)}</b></span><span>Total savings<b>${savingsPct(offer)}</b></span>${rewardMetrics({...card,miles})}</div>
     <p class="pick"><strong>${card.name}</strong></p>
     ${shop.b==='Shell'&&card.lady&&card.earn>0?'<p class="pick">Shell miles are uncertain. UOB’s published terms differ.</p>':''}
     ${perks.length?'<p class="pick">'+perks.join(' · ')+'</p>':''}
-    <details><summary>Breakdown &amp; comparison</summary>
+    <details class="report" data-panel="breakdown"><summary>Breakdown</summary>
     ${breakdown(offer,card.rate,current,shop.price,full)}
-    ${shop.choices.length>1?'<p><strong>Cards at '+shop.brand+' for '+money(offer.gross)+'</strong></p>'+shop.choices.map(c=>[null,...shop.coupons].map(cp=>calculate(shop,c,offer.gross,cp,value)).sort(order)[0]).sort(order).map(x=>'<p>'+x.card.name+' · '+money(x.offer.payable)+' ('+savingsPct(x.offer)+' saved) · '+x.card.earn+' MPD · ~'+x.miles+' miles</p>').join(''):''}
-    <p>Compares full fills and eligible discount thresholds by cost per litre including estimated miles rewards. Prices shown are cash payments.</p>
-    <div class="ranking">${alternatives.map(a=>`<div><b>${a.shop.brand} · ${a.card.name}</b><br>Pump ${money(a.offer.gross)} · ${litres(a.volume)} L<br>Pay ${money(a.offer.payable)} (${savingsPct(a.offer)} saved) · ${a.volume?money(a.offer.payable/a.volume):'—'}/L · ~${a.miles} miles<br>${a.card.rate}% off${a.shop.promo?" promo":""}${a.offer.extraSavings?" + "+money(a.offer.extraSavings)+" coupon":""}${a.offer.bank?" + "+money(a.offer.bank)+" UOB":""}</div>`).join('')}</div>
+    </details>
+    <details class="report" data-panel="comparison"><summary>Comparison</summary>
+    <div class="rankNote">Ranked by cost per litre including estimated miles. The badge shows how much more each option costs per litre than the best in its group. Payments are cash amounts.</div>
+    ${rankings(alternatives,volume)}
+    ${shop.choices.length>1?'<strong>Cards at '+shop.brand+' for '+money(offer.gross)+'</strong>'+
+      rankings(shop.choices.map(c=>[null,...shop.coupons].map(cp=>calculate(shop,c,offer.gross,cp,value)).sort(order)[0]).sort(order),volume,true):''}
     </details></section>`;
 }
 function render(){
@@ -487,6 +526,7 @@ function render(){
   const skipped=selected.filter(s=>!shops.includes(s)).map(s=>s.b+(s.valid?' (price)':' (offer or card)'));
   const value=1.5; // Preserve existing miles weighting in recommendations.
   const results=get('results'),amount=get('pump-amount'),comparison=get('comparison');
+  const openPanels=[...document.querySelectorAll('.report[open]')].map(el=>el.closest('section').dataset.slot+'-'+el.dataset.panel);
   comparison.replaceChildren();
   get('payment-label').textContent=ids.map(i=>cards[i][0]).join(', ')||'No cards';
   const count=selected.flatMap(s=>s.coupons).reduce((n,c)=>n+(c.count||0),0);
@@ -507,6 +547,9 @@ function render(){
     const request=Math.round(amount.valueAsNumber*100);
     const trials=shops.map(s=>compare(s,room,value,request).fill).sort((a,b)=>a.unit-b.unit||b.volume-a.volume);
     comparison.innerHTML=(trials.some(t=>t.full<request)?'<p>Amounts capped at tank capacity.</p>':'')+result(trials[0],'Custom amount',current,value,trials);
+  }
+  for(const el of document.querySelectorAll('.report')){
+    el.open=openPanels.includes(el.closest('section').dataset.slot+'-'+el.dataset.panel);
   }
 }
 async function refreshPrices() {
