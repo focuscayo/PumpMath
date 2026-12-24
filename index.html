@@ -57,6 +57,7 @@ dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 .coupons label:has(:checked){border-color:var(--mint);color:var(--mint)}
 input[type=checkbox]{margin:0;accent-color:var(--mint);width:18px;height:18px}
 .note{margin:10px 0 0;line-height:1.4}
+#saving-tips{margin:0 4px 14px;font-size:.8rem}
 .estimates{margin:16px 0}
 .estimates section:only-child{grid-column:1/-1}
 .estimates section:not(.total) .amount{color:var(--mint)}
@@ -221,6 +222,7 @@ nav button:hover{background:#28445f}
 </section>
 </div>
 <div class="estimates" id="results" aria-live="polite"></div>
+<aside class="note" id="saving-tips" hidden></aside>
 <section id="station"><div class="reference">
 <div class="price-controls">
 <h2>Fuel price (S$/L)</h2>
@@ -368,7 +370,7 @@ brands.forEach((b,j)=>{
   const [,note,url]=programmes[b];
   get('brand-prices').insertAdjacentHTML('beforeend',`<label>${b}${num(b+'price',b+' price per litre','',99,0.01)}</label>`);
   get('offers').insertAdjacentHTML('beforeend',`<details id="${b}group" ${j<2?"open":""}><summary id="${b}summary">${b}</summary>
-  <div class="coupons">${tick(b+'use','Compare '+b,true)}${tick(b+'member',memberships[j],j<2)}</div>
+  <div class="coupons">${tick(b+'member',memberships[j],j<2)}</div>
   <p class="note">${note} ${url?'<a target="_blank" rel="noopener" href="'+url+'">Terms</a>':''}</p>
   <div class="cardDeals" id="${b}deals"></div>
   <div class="promoLine">${tick(b+'promo','Promotional rate')}<span>${num(b+'percent',b+' promotional rate (%)',j<2?23:'')} %</span></div>
@@ -451,40 +453,43 @@ function settings(b,ids) {
   }
   addCoupon(b+'other',{threshold:Math.round(read(b+'basis')*100),discount:Math.round(read(b+'extra')*100)});
   const station=!diesel && ['Esso','Shell','SPC'].includes(b)?5:0;
-  const base=!diesel && member ? programmes[b][0]??station : station;
   const special=bt?31:read(b+'percent');
   const manual=read(b+'price');
   const ref=Number(referenceData?.prices?.[grade.value]?.[b]);
-  get(b+'price').parentElement.hidden=!checked(b+'use');
   get(b+'price').placeholder=ref>0?ref.toFixed(2):'—';
   const price=Math.round(read(b+'price',ref)*100);
-  const choices=[];
+  function options(member,apple,bankEnabled){
+    const base=!diesel && member ? programmes[b][0]??station : station;
+    const choices=[];
+    cards.forEach(([name,earn,rates,block=1],i)=>{
+      if(!ids.includes(i))return;
+      const uob=i>=4&&i<=7;
+      let rate=base;
+      if(!diesel){
+        if(member || b==='Caltex') rate=rates[b]??base;
+        if(b==='Esso' && member && i===1 && grade.value==='98')rate=20;
+        if(b==='Caltex'&&i===2&&grade.value==='98')rate=16;
+        if(b==='SPC' && (uob||[0,3].includes(i)))rate=base+5;
+      }
+      const lady=i===5||i===6;
+      if(lady && !['Esso','Shell','Caltex','SPC'].includes(b))earn=0;
+      if(b==='SPC' && !lady) earn=0;
+      const physicalRate=rate;
+      const standard=apple?base:physicalRate;
+      const rule=b==='Esso'?'esso':b==='Shell'&&i===2?'citi':'unknown';
+      choices.push({lady,name,block,earn,physicalRate,standard,rule,rate:promo?special:standard,
+        bank:b==='SPC'&&uob&&!apple&&!promo&&!get('bankBox').hidden&&bankEnabled});
+    });
+    if(!ids.length)choices.push({name:'No card',rate:promo?special:base,earn:0,block:1});
+    return {base,choices};
+  }
   const apple=checked('apple');
-  cards.forEach(([name,earn,rates,block=1],i)=>{
-    if(!ids.includes(i))return;
-    const uob=i>=4&&i<=7;
-    let rate=base;
-    if(!diesel){
-      if(member || b==='Caltex') rate=rates[b]??base;
-      if(b==='Esso' && member && i===1 && grade.value==='98')rate=20;
-      if(b==='Caltex'&&i===2&&grade.value==='98')rate=16;
-      if(b==='SPC' && (uob||[0,3].includes(i)))rate=base+5;
-    }
-    const lady=i===5||i===6;
-    if(lady && !['Esso','Shell','Caltex','SPC'].includes(b))earn=0;
-    if(b==='SPC' && !lady) earn=0;
-    const physicalRate=rate;
-    const standard=apple?base:physicalRate;
-    const rule=b==='Esso'?'esso':b==='Shell'&&i===2?'citi':'unknown';
-    choices.push({lady,name,block,earn,physicalRate,standard,rule,rate:promo?special:standard,
-      bank:b==='SPC'&&uob&&!apple&&!promo&&!get('bankBox').hidden&&checked('bank')});
-  });
-  showCardDeals(b,choices,station,base,member,promo,diesel,apple);
-  if(!ids.length)choices.push({name:'No card',rate:promo?special:base,earn:0,block:1});
+  const {base,choices}=options(member,apple,checked('bank'));
+  showCardDeals(b,ids.length?choices:[],station,base,member,promo,diesel,apple);
   const valid=choices.every(c=>Number.isFinite(c.rate+c.earn)) && coupons.every(c=>Number.isSafeInteger(c.count)&&c.count>0&&c.threshold>0&&c.discount>0);
   const tags=[member?'Member':'',promo?(Number.isFinite(special)?special+'% promo':'Enter promo rate'):'',...coupons.filter(c=>c.threshold&&c.discount).map(c=>c.count+' × $'+c.discount/100+' off $'+c.threshold/100),choices.some(c=>c.bank)?'UOB offer':''].filter(Boolean);
-  get(b+'summary').textContent=b+(checked(b+'use')?'':' (excluded)')+' · '+(tags.join(' · ')||'Standard');
-  return {b,brand:bt?'Sinopec Bukit Timah':b,member,promo,coupons,choices,valid,price,manual:Number.isFinite(manual),tags};
+  get(b+'summary').textContent=b+' · '+(tags.join(' · ')||'Standard');
+  return {b,brand:bt?'Sinopec Bukit Timah':b,member,promo,coupons,choices,options,valid,price,manual:Number.isFinite(manual),tags};
 }
 function calculate(shop,card,gross,coupon,value){
   const d=discounts(gross,card.rate,coupon?.discount||0,coupon?.threshold||1,coupon?.count);
@@ -577,6 +582,34 @@ function result(r,title,current,capacity,value,alternatives,highlight=false){
       rankings(shop.choices.map(c=>[null,...shop.coupons].map(cp=>calculate(shop,c,offer.gross,cp,value)).sort(order)[0]).sort(order),volume,true):''}
     </details></section>`;
 }
+function savingTip(shops,room,value,baseline){
+  const apple=checked('apple'),bank=checked('bank');
+  let best;
+  for(const shop of shops){
+    if(shop.promo)continue;
+    const joinable=!shop.member && programmes[shop.b][0] && grade.value!=='Diesel';
+    const canEnable=shop.b==='SPC' && !bank && !get('bankBox').hidden;
+    for(const join of joinable?[false,true]:[false])
+      for(const physical of apple?[false,true]:[false])
+        for(const enable of canEnable?[false,true]:[false]){
+          if(!join&&!physical&&!enable)continue;
+          const {choices}=shop.options(shop.member||join,apple&&!physical,bank||enable);
+          const {fill}=compare({...shop,choices},room,value,Math.round(room*shop.price));
+          const saved=baseline.offer.payable-fill.offer.payable;
+          if(saved<=0||fill.cost>=baseline.cost||saved<=(best?.saved||0))continue;
+          const actions=[];
+          if(join)actions.push('join '+memberships[brands.indexOf(shop.b)]);
+          if(fill.card.name!=='No card')actions.push((apple&&!physical?'use Apple Pay with your ':'pay with your physical ')+fill.card.name.split(' · ')[0]);
+          if(fill.offer.bank)actions.push('confirm the UOB offer applies');
+          if(fill.offer.coupon)actions.push('use '+fill.offer.uses+' × '+money(fill.offer.coupon.discount)+' voucher');
+          best={saved,brand:shop.brand,actions};
+        }
+  }
+  if(!best)return 'Check '+baseline.shop.brand+' for extra vouchers or a member promotion. Add confirmed offers in Vouchers to recalculate.';
+  const last=best.actions.pop();
+  const steps=best.actions.length?best.actions.join(', ')+' and '+last:last;
+  return 'To save another '+money(best.saved)+' on a full tank, '+steps+' at '+best.brand+'.';
+}
 function render(){
   const capacity=read('capacity');
   const field=get('fuel-percent'),current=capacity*field.valueAsNumber/100;
@@ -589,7 +622,7 @@ function render(){
   get('bank').parentElement.hidden=checked('apple');
   get('bankBox').hidden=!inDates('2026-01-01','2026-12-31')||grade.value==='Diesel'||!ids.some(i=>i>=4&&i<=7);
   get('bukit').hidden=!inDates('2026-12-01','2027-01-03');
-  const selected=brands.map(b=>settings(b,ids)).filter(s=>checked(s.b+'use'));
+  const selected=brands.map(b=>settings(b,ids));
   const shops=selected.filter(s=>s.price>0 && s.price<=9900 && s.valid);
   const skipped=selected.filter(s=>!shops.includes(s)).map(s=>s.b+(s.valid?' (price)':' (offer or card)'));
   const value=1.5; // Preserve existing miles weighting in recommendations.
@@ -597,16 +630,20 @@ function render(){
   const openPanels=[...document.querySelectorAll('.report[open]')].map(el=>el.closest('section').dataset.slot+'-'+el.dataset.panel);
   get('clear-pump').hidden=amount.value==='' && !amount.validity.badInput;
   comparison.replaceChildren();
+  const tips=get('saving-tips');
+  tips.hidden=true;
   const count=selected.flatMap(s=>s.coupons).reduce((n,c)=>n+(c.count||0),0);
   get('vouchers-label').textContent=selected.filter(s=>s.member).length+' memberships · '+count+' active vouchers';
   get('coverage').textContent=[skipped.length?'Skipped '+skipped.join(', ')+'.':'',shops.some(s=>s.manual)?'* Manual price.':'',''].join(' ').trim();
   if(!field.validity.valid){results.textContent='Check fuel level.';return;}
   if(!Number.isFinite(capacity)){results.textContent='Check tank capacity in Settings.';return;}
   if(current>=capacity){results.textContent='Your tank is full.';return;}
-  if(!shops.length){results.textContent=refresh.disabled?'Checking prices…':'Choose brands and enter missing prices or rates below.';return;}
+  if(!shops.length){results.textContent=refresh.disabled?'Checking prices…':'Check prices and voucher details below.';return;}
   const room=capacity-current;
   const rows=shops.map(s=>compare(s,room,value));
   const fills=rows.map(r=>r.fill).sort(order);
+  tips.textContent=savingTip(shops,room,value,fills[0]);
+  tips.hidden=false;
   const deals=rows.map(r=>r.best).sort((a,b)=>a.unit-b.unit||b.volume-a.volume);
   const pick=deals[0],separate=pick.offer.gross!==pick.full;
   results.innerHTML=result(pick,separate?'Best per litre':'Fill the tank',current,capacity,value,deals,true)+
