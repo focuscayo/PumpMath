@@ -193,6 +193,13 @@ nav button:hover{background:#28445f}
 #offers>details>summary{font-size:.95rem;font-weight:650}
 #offers>details[open]>summary{color:var(--mint)}
 @media(max-width:360px){header h1{font-size:1.25rem}.brand img{width:27px}nav button{min-width:48px;padding:5px 7px}}
+.method .coupons label{flex:1;justify-content:center;white-space:nowrap}
+.method input{margin:0;accent-color:var(--mint)}
+.cardDeals{margin-top:12px;font-size:.84rem}
+.cardDeals article{padding:10px 0;border-top:1px solid var(--edge);line-height:1.45}
+.cardDeals strong{color:var(--mint);display:block}
+.cardDeals small{display:block;color:var(--muted);font-size:.8rem}
+.cardDeals a{color:inherit}
 </style>
 </head>
 <body>
@@ -231,13 +238,16 @@ nav button:hover{background:#28445f}
 <div id="comparison" aria-live="polite"></div>
 <dialog class="inputs" id="preferences" aria-labelledby="settings-title">
 <div class="bar"><h2 id="settings-title"></h2><button id="done" type="button">Done</button></div>
-<div class="panel" id="vouchers" hidden><small id="vouchers-label"></small><p class="note">Enter how many vouchers you have. Each fill uses one type only. Promotions reset when you change grade.</p>
+<div class="panel" id="vouchers" hidden><small id="vouchers-label"></small>
+<fieldset class="method"><legend>How will you pay?</legend>
+<div class="coupons"><label><input type="radio" name="method" id="physical" checked>Physical card</label><label><input type="radio" name="method" id="apple">Apple Pay</label></div>
+<p class="note">Applies to all brands. Apple Pay estimates exclude unconfirmed card discounts. Check that your vouchers and promotions qualify.</p></fieldset><p class="note">Enter how many vouchers you have. Each fill uses one type only. Promotions reset when you change grade.</p>
 <div id="offers"></div></div>
 <div class="panel" id="payment" hidden><label class="brandLine">Tank capacity (L)<input id="capacity" type="number" value="59" min="1" max="1000" step="0.1" inputmode="decimal" required></label><p class="note" id="capacity-error" hidden>Enter 1–1,000 litres, with up to one decimal place.</p><fieldset><legend>Which cards can you use?</legend>
 <div class="coupons" id="wallet"></div>
 <div id="valuation" hidden>
 <details><summary>How estimates work</summary>
-<p>December 2026 petrol estimates assume eligible physical cards and membership at the cashier. Transport assumes eligible spend within the S$750 monthly category cap. Select Normal for the base rate. Miles use the amount charged, with S$5 blocks for DBS Altitude and UOB Lady’s Solitaire. Actual points and rounding may differ. Excludes later rebates, loyalty points and transfer fees.</p>
+<p>December 2026 estimates use your payment method in Vouchers. Transport assumes eligible spend within the S$750 monthly category cap. Select Normal for the base rate. Miles use the amount charged, with S$5 blocks for DBS Altitude and UOB Lady’s Solitaire. Actual points and rounding may differ. Excludes later rebates, loyalty points and transfer fees.</p>
 <p>Check rates with <a href="https://www.dbs.com.sg/altitude">DBS</a>, <a href="https://www.americanexpress.com/sg/credit-cards/singapore-airlines-pps-club/">Amex PPS</a> (first S$3,800/month), <a href="https://www.citibank.com.sg/pdf/0225/Citi_PremierMiles_Cardmembers_Agreement.pdf">Citi</a> and <a href="https://www.uob.com.sg/personal/cards/card-privileges/fuel-power-shell.page">UOB</a>. Lady’s Solitaire uses the <a href="https://www.uob.com.sg/personal/cards/rewards/ladys-card/index.page">Transport merchant list</a> for Esso, Shell, Caltex and SPC. Other cards at SPC default to zero miles.</p></details>
 </div></fieldset>
 </div>
@@ -297,9 +307,9 @@ function breakdown(offer, percentage, current, price, fullGross, capacity) {
 }
 
 const programmes = {
-  Esso: [10, '5% station + 5% Smiles. DBS Esso adds 8% or 10% for Supreme+.', 'https://www.aster.com.sg/esso/promotions/saving-with-esso'],
+  Esso: [10, '5% station + 5% with Smiles.', 'https://www.aster.com.sg/esso/promotions/saving-with-esso'],
   Shell: [10, '5% station + 5% GO+. Check V-Power and station offers.', 'https://www.shell.com.sg/rewards-and-savings/greater-credit-cards-savings-at-shell.html'],
-  SPC: [10, '10% with SPC&U. DBS and Amex add 5%. Confirm miles eligibility at SPC. UOB instant rate includes 5% card discount.', 'https://www.spc.com.sg/wp-content/uploads/2026/10/DBS-R.pdf'],
+  SPC: [10, '10% with SPC&U, 5% without. Show your SPC+ QR code at the cashier.', 'https://www.spc.com.sg/wp-content/uploads/2026/10/DBS-R.pdf'],
   Caltex: [null, 'Linkpoints excluded. Enter your total unless a partner rate is shown.', 'https://www.caltex.com/sg/rewards-and-offers/promotions/credit-cards-discount.html'],
   Sinopec: [null, 'Enter the confirmed rate at your station.'],
 
@@ -307,7 +317,7 @@ const programmes = {
 // Overrides are combined instant discounts, never added to the member rate.
 const cards = [
   ['DBS Altitude',1.3,{Esso:14,SPC:15},500],
-  ['DBS Esso',0,{Esso:18,SPC:15}],
+  ['DBS Esso',0,{Esso:18}],
   ['Citi PremierMiles',1.2,{Esso:14,Shell:14,Caltex:14}],
   ['Amex PPS Club',1.3,{SPC:15}],
   ['UOB One',0,{Shell:17}],
@@ -358,12 +368,13 @@ brands.forEach((b,j)=>{
   <div class="coupons">${tick(b+'use','Compare '+b,true)}${tick(b+'member',memberships[j],j<2)}</div>
   <p class="note">${note} ${url?'<a target="_blank" rel="noopener" href="'+url+'">Terms</a>':''}</p>
   <div class="brandLine"><span>Standard discount (%)</span>${num(b+'rate',b+' base discount')}</div>
+  <div class="cardDeals" id="${b}deals"></div>
   <div class="promoLine">${tick(b+'promo','Promotional rate')}<span>${num(b+'percent',b+' promotional rate (%)',j<2?23:'')} %</span></div>
   <div id="${b}promoBox" hidden>
     <p class="note">Replaces the usual station and card discounts.</p>
     <div class="coupons">${tick(b+'stack','Coupons also accepted')}</div>
   </div>
-  ${b==='SPC'?'<div id="bankBox"><div class="coupons">'+tick('bank','Physical UOB card · $3 off every $51 net',true)+'</div><p class="note">After discounts and coupons, through 31 Dec 2026. <a href="https://www.uob.com.sg/personal/cards/card-privileges/fuel-power-spc.page">UOB terms</a></p></div>':''}
+  ${b==='SPC'?'<div id="bankBox"><div class="coupons">'+tick('bank','UOB · $3 off every $51 net',true)+'</div><p class="note">S$3 per S$51 after discounts and coupons through 31 Dec 2026. Physical UOB Visa, Mastercard or UnionPay required. Apple Pay excluded. <a href="https://www.uob.com.sg/personal/cards/card-privileges/fuel-power-spc.page">UOB terms</a></p></div>':''}
   ${b==='Sinopec'?'<div id="bukit"><div class="coupons">'+tick('bt','Bukit Timah only · confirm 31% off')+'</div><p class="note">Reported 1 Dec 2026 – 3 Jan 2027. Verify at station. <a href="https://spill.sg/p/sinopec-31-off-petrol-and-diesel-at-bukit-timah-2026-12-01">Offer report</a></p></div>':''}
   <div id="${b}coupons"><p>Coupons at ${b}</p>
     ${b==='Shell'?'<p class="note" id="shell-grade"></p>':''}
@@ -373,6 +384,34 @@ brands.forEach((b,j)=>{
   </div>
   </details>`);
 });
+function showCardDeals(b,choices,base,member,promo,manual,diesel,apple){
+  const box=get(b+'deals');
+  const groups=new Map();
+  for(const c of choices){
+    if(!(c.physicalRate>base))continue;
+    const key=c.physicalRate+'-'+c.rule;
+    if(!groups.has(key)) groups.set(key,{rate:c.physicalRate,rule:c.rule,names:[]});
+    groups.get(key).names.push(c.name.replace('UOB Lady’s Solitaire · ','UOB Lady’s Solitaire '));
+  }
+  const notes={
+    esso:'Present the physical card at the cashier for automatic savings. Apple Pay may miss the discount.',
+    citi:'Physical Citi card required at the cashier. <a href="https://www.citibank.com.sg/credit-cards/privileges-programs/credit-card-petrol-savings/shell-promotions/">Citi terms</a>',
+    unknown:'Use the physical card at the cashier. Apple Pay discount unconfirmed.'
+  };
+  let html='';
+  for(const {rate,rule,names} of groups.values()){
+    const discount=b==='Caltex'?rate+'% total':base+'% + '+Number((rate-base).toFixed(2))+'% card = '+rate+'% total';
+    html+='<article><strong>'+discount+(apple?' · excluded':'')+'</strong>'+names.join(' · ')+'<small>'+notes[rule]+'</small></article>';
+  }
+  if(!html){
+    const msg=promo?'Promotional rate replaces card discounts. Confirm payment eligibility.':
+      manual||diesel?'Enter the combined rate for your payment method.':
+      !member && (b==='Shell'||b==='Esso')?'Tick your membership to include partner discounts.':'No extra instant discount listed for your selection.';
+    html='<p class="note">'+msg+'</p>';
+  }
+  if(b==='SPC'&&checked('card1'))html+='<p class="note">DBS Esso Mastercard is excluded from the <a href="https://www.posb.com.sg/personal/cards/promotion/spc-savings">DBS 5% discount</a>.</p>';
+  box.innerHTML=html;
+}
 function settings(b,ids) {
   const member=checked(b+'member'), diesel=grade.value==='Diesel';
   const bt=b==='Sinopec' && !get('bukit').hidden && checked('bt');
@@ -418,22 +457,26 @@ function settings(b,ids) {
   get(b+'price').placeholder=ref>0?ref.toFixed(2):'—';
   const price=Math.round(read(b+'price',ref)*100);
   const choices=[];
+  const apple=checked('apple');
   cards.forEach(([name,earn,rates,block=1],i)=>{
     if(!ids.includes(i))return;
     const uob=i>=4&&i<=7;
     let rate=base;
     if(!diesel && get(b+'rate').value===''){
       if(member || b==='Caltex') rate=rates[b]??base;
-      if(b==='Esso' && member && i===1 && grade.value==='Premium')rate=20;
+      if(b==='Esso' && member && i===1 && grade.value==='98')rate=20;
       if(b==='Caltex'&&i===2&&grade.value==='98')rate=16;
-      if(b==='SPC' && (uob||[0,1,3].includes(i)))rate=base+5;
+      if(b==='SPC' && (uob||[0,3].includes(i)))rate=base+5;
     }
     const lady=i===5||i===6;
     if(lady && !['Esso','Shell','Caltex','SPC'].includes(b))earn=0;
     if(b==='SPC' && !lady) earn=0;
-    choices.push({lady,name,block,earn,rate:promo?special:rate,
-      bank:b==='SPC'&&uob&&!promo&&!get('bankBox').hidden&&checked('bank')});
+    const physicalRate=promo?base:rate;
+    const rule=b==='Esso'?'esso':b==='Shell'&&i===2?'citi':'unknown';
+    choices.push({lady,name,block,earn,physicalRate,rule,rate:promo?special:apple?base:rate,
+      bank:b==='SPC'&&uob&&!apple&&!promo&&!get('bankBox').hidden&&checked('bank')});
   });
+  showCardDeals(b,choices,base,member,promo,get(b+'rate').value!=='',diesel,apple);
   if(!ids.length)choices.push({name:'No card',rate:promo?special:base,earn:0,block:1});
   const valid=choices.every(c=>Number.isFinite(c.rate+c.earn)) && coupons.every(c=>Number.isSafeInteger(c.count)&&c.count>0&&c.threshold>0&&c.discount>0);
   const tags=[member?'Member':'',promo?(Number.isFinite(special)?special+'% promo':'Enter promo rate'):'',...coupons.filter(c=>c.threshold&&c.discount).map(c=>c.count+' × $'+c.discount/100+' off $'+c.threshold/100),choices.some(c=>c.bank)?'UOB offer':''].filter(Boolean);
@@ -518,7 +561,7 @@ function result(r,title,current,capacity,value,alternatives,highlight=false){
     <output class="amount">${money(offer.gross)}</output>
     <p class="pick">${litres(volume)} L · ${Math.round((current+volume)/capacity*100)}% full after filling</p>
     <div class="metrics"><span>You pay<b>${money(offer.payable)}</b></span><span>Total savings<b>${savingsPct(offer)}</b></span>${rewardMetrics({...card,miles})}</div>
-    <p class="pick"><strong>${card.name}</strong></p>
+    <p class="pick"><strong>${card.name}</strong>${card.name==='No card'?'':checked('apple')?' · Apple Pay':' · Physical card'}</p>
     ${shop.b==='Shell'&&card.lady&&card.earn>0?'<p class="pick">Shell miles are uncertain. UOB’s published terms differ.</p>':''}
     ${perks.length?'<p class="pick">'+perks.join(' · ')+'</p>':''}
     <details class="report" data-panel="breakdown"><summary>Breakdown</summary>
@@ -539,6 +582,8 @@ function render(){
   get('fuel').setAttribute('aria-valuetext',get('fuel').value+'% full');
   const ids=cards.map((_,i)=>i).filter(i=>checked('card'+i));
   get('valuation').hidden=!ids.length;
+  get('bank').disabled=checked('apple');
+  get('bank').parentElement.hidden=checked('apple');
   get('bankBox').hidden=!inDates('2026-01-01','2026-12-31')||grade.value==='Diesel'||!ids.some(i=>i>=4&&i<=7);
   get('bukit').hidden=!inDates('2026-12-01','2027-01-03');
   const selected=brands.map(b=>settings(b,ids)).filter(s=>checked(s.b+'use'));
