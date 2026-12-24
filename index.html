@@ -320,7 +320,6 @@ function rewardMetrics(card) {
 const brands=Object.keys(programmes);
 const shellFuel=()=>grade.value==='Premium'?'V-Power':['95','98'].includes(grade.value)?'FuelSave':'';
 const shellCoupons=[
-  {id:'ShellAll6',fuel:'All grades',threshold:7000,discount:600},
   {id:'ShellVP8',fuel:'V-Power',discount:800},
   {id:'ShellFS6',fuel:'FuelSave',discount:600},
   {id:'ShellVP4',fuel:'V-Power',discount:400},
@@ -365,7 +364,7 @@ brands.forEach((b,j)=>{
   ${b==='Sinopec'?'<div id="bukit"><div class="coupons">'+tick('bt','Bukit Timah only · confirm 31% off')+'</div><p class="note">Reported 1 Dec 2026 – 3 Jan 2027. Verify at station. <a href="https://spill.sg/p/sinopec-31-off-petrol-and-diesel-at-bukit-timah-2026-12-01">Offer report</a></p></div>':''}
   <div id="${b}coupons"><p>Coupons at ${b}</p>
     ${b==='Shell'?'<p class="note" id="shell-grade"></p>':''}
-    <div class="quantities">${b==='Shell'?shellCoupons.map(c=>quantity(c.id,'$'+c.discount/100+' off $'+(c.threshold??8000)/100+' · '+c.fuel)).join(''):quantity(b+'four','$4 off $60')+quantity(b+'five','$5 off $70')}${b==='Esso'?quantity('EssoSupreme8','$8 off $80 · Supreme+'):''}${quantity(b+'other','Custom')}</div>
+    <div class="quantities">${b==='Shell'?shellCoupons.map(c=>quantity(c.id,'$'+c.discount/100+' off $80 · '+c.fuel)).join(''):quantity(b+'four','$4 off $60')+quantity(b+'five','$5 off $70')}${b==='Esso'?quantity('EssoAll6','$6 off $70 · All grades')+quantity('EssoSupreme8','$8 off $80 · Supreme+'):''}${quantity(b+'other','Custom')}</div>
     <div class="extra" id="${b}custom">${field(b+'extra','S$ off',4,999,0.01)}${field(b+'basis','Every S$',60,999,1)}</div>
 
   </div>
@@ -388,17 +387,17 @@ function settings(b,ids) {
     if(stack && count!==0)coupons.push({...c,count});
   };
   if(b==='Esso'){
+    addCoupon('EssoAll6',{threshold:7000,discount:600});
     const supreme=grade.value==='98';
     get('EssoSupreme8').parentElement.hidden=!supreme;
     if(supreme)addCoupon('EssoSupreme8',{fuel:'Supreme+',threshold:8000,discount:800});
   }
   if(b==='Shell'){
     const fuel=shellFuel();
-    get('shell-grade').textContent=(fuel?'Showing '+fuel+' and all-grade coupons. ':'Showing all-grade coupons. ')+'FuelSave covers petrol 95 and 98. Select Premium for V-Power.';
+    get('shell-grade').textContent=(fuel?'Showing '+fuel+' coupons. ':'No preset coupons for this grade. ')+'FuelSave covers petrol 95 and 98. Select Premium for V-Power.';
     for(const c of shellCoupons){
-      const applies=c.fuel==='All grades'||c.fuel===fuel;
-      get(c.id).parentElement.hidden=!applies;
-      if(applies) addCoupon(c.id,{threshold:8000,...c});
+      get(c.id).parentElement.hidden=c.fuel!==fuel;
+      if(c.fuel===fuel) addCoupon(c.id,{...c,threshold:8000});
     }
   }else if(stack){
     addCoupon(b+'four',{threshold:6000,discount:400});
