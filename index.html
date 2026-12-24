@@ -194,8 +194,6 @@ nav button:hover{background:#28445f}
 #offers>details>summary{font-size:.95rem;font-weight:650}
 #offers>details[open]>summary{color:var(--mint)}
 @media(max-width:360px){header h1{font-size:1.25rem}.brand img{width:27px}nav button{min-width:48px;padding:5px 7px}}
-.method .coupons label{flex:1;justify-content:center;white-space:nowrap}
-.method input{margin:0;accent-color:var(--mint)}
 .cardDeals{margin-top:12px;font-size:.84rem}
 .cardDeals article{padding:10px 0;border-top:1px solid var(--edge);line-height:1.45}
 .cardDeals strong{color:var(--mint);display:block}
@@ -244,9 +242,7 @@ nav button:hover{background:#28445f}
 <dialog class="inputs" id="preferences" aria-labelledby="settings-title">
 <div class="bar"><h2 id="settings-title"></h2><button id="done" type="button">Done</button></div>
 <div class="panel" id="vouchers" hidden><small id="vouchers-label"></small>
-<fieldset class="method"><legend>How will you pay?</legend>
-<div class="coupons"><label><input type="radio" name="method" id="physical" checked>Physical card</label><label><input type="radio" name="method" id="apple">Apple Pay</label></div>
-<p class="note">Applies to all brands. Apple Pay estimates exclude unconfirmed card discounts. Check that your vouchers and promotions qualify.</p></fieldset><p class="note">Rates use your cards in Settings. Vouchers and bank rebates are separate. Enter quantities for each voucher. One type per fill. Promotions reset when you change grade.</p>
+<p class="note">We compare physical cards and Apple Pay at the cashier. Unconfirmed Apple Pay discounts are excluded. Enter only promotions and vouchers valid with either method. Vouchers and bank rebates are separate. Enter quantities for each voucher. One type per fill. Promotions reset when you change grade.</p>
 <div id="offers"></div></div>
 <div class="panel" id="payment" hidden><label class="brandLine">Tank capacity (L)<input id="capacity" type="number" value="59" min="1" max="1000" step="0.1" inputmode="decimal" required></label><p class="note" id="capacity-error" hidden>Enter 1–1,000 litres, with up to one decimal place.</p><fieldset><legend>Which cards can you use?</legend>
 <div class="coupons" id="wallet"></div>
@@ -315,8 +311,8 @@ const programmes = {
   Esso: [10, 'Present Smiles at the cashier for membership savings.', 'https://www.aster.com.sg/esso/promotions/saving-with-esso'],
   Shell: [10, 'Present Shell GO+ at the cashier. Check V-Power and station offers.', 'https://www.shell.com.sg/rewards-and-savings/greater-credit-cards-savings-at-shell.html'],
   SPC: [10, 'Show your SPC+ QR code at the cashier.', 'https://www.spc.com.sg/wp-content/uploads/2026/10/DBS-R.pdf'],
-  Caltex: [null, 'Linkpoints excluded. Only listed partner offers are included.', 'https://www.caltex.com/sg/rewards-and-offers/promotions/credit-cards-discount.html'],
-  Sinopec: [null, 'Use Promotional rate for a confirmed station offer.'],
+  Caltex: [null, 'Earn 2 Linkpoints/L. 100 points offset S$1. Points are separate from today’s discount.', 'https://www.caltex.com/sg/support/faq/link-rewards-faqs.html'],
+  Sinopec: [null, '900 points offset S$3 of fuel. Points do not reduce today’s estimate. Enter confirmed station offers under Promotional rate.', 'https://www.ocbc.com/personal-banking/cards/card-promotions?id=newsinopec&main=transport'],
 
 };
 // Overrides are combined instant discounts, never added to the member rate.
@@ -328,7 +324,7 @@ const cards = [
   ['UOB One',0,{Shell:17}],
   ['UOB Lady’s Solitaire · Normal',0.4,{Shell:14},500],
   ['UOB Lady’s Solitaire · Transport',4,{Shell:14},500],
-  ['UOB Preferred Platinum Visa',0,{Shell:14}],
+  ['UOB Preferred Platinum Visa',0.4,{Shell:14},500],
   ['Other card',0,{}]
 ];
 function rewardMetrics(card) {
@@ -343,7 +339,7 @@ const shellCoupons=[
   {id:'ShellVP4',fuel:'V-Power',discount:400},
   {id:'ShellFS3',fuel:'FuelSave',discount:300}
 ];
-const memberships=['Esso Smiles','Shell GO+','SPC&U','Caltex Link Rewards','Sinopec member'];
+const memberships=['Esso Smiles','Shell GO+','SPC&U','Caltex Link Rewards','Sinopec Plus SG'];
 const grade=get('grade'),refresh=get('refresh');
 let referenceData;
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Singapore'});
@@ -388,15 +384,16 @@ brands.forEach((b,j)=>{
   </div>
   </details>`);
 });
-function showCardDeals(b,choices,station,base,member,promo,diesel,apple){
+function showCardDeals(b,choices,station,base,member,promo,diesel){
   const membership=memberships[brands.indexOf(b)];
   const groups=new Map();
   for(const c of choices){
-    const key=c.physicalRate+'-'+c.rule;
+    const key=c.physicalRate+'-'+c.rule+'-'+c.walletRate;
     if(!groups.has(key))groups.set(key,{...c,names:[]});
     groups.get(key).names.push(c.name);
   }
   const notes={
+    dbs:'Use Apple Pay indoors only. <a href="https://www.dbs.com.sg/personal/cards/promotion/esso-fuel-savings">DBS terms</a>',
     esso:'Use the physical card at the cashier. Apple Pay may miss the discount.',
     citi:'Physical Citi card required at the cashier. <a href="https://www.citibank.com.sg/credit-cards/privileges-programs/credit-card-petrol-savings/shell-promotions/">Citi terms</a>',
     unknown:'Use the physical card at the cashier. Apple Pay discount unconfirmed.'
@@ -408,12 +405,13 @@ function showCardDeals(b,choices,station,base,member,promo,diesel,apple){
   if(!choices.length)html+='<p class="note">No cards selected in Settings.</p>';
   for(const c of [...groups.values()].sort((a,b)=>b.standard-a.standard)){
     const extra=c.physicalRate-base;
-    const equation=b==='Caltex'&&extra&&!apple ? c.standard+'% partner rate' :
+    const equation=b==='Caltex'&&extra ? c.standard+'% partner rate' :
       base+'% + '+(c.standard-base)+'% card = '+c.standard+'% total';
     html+='<article><strong>'+equation+'</strong>'+c.names.join(' · ');
-    if(extra>0)html+='<small>'+(apple?'Physical rate '+c.physicalRate+'%. Card benefit excluded. ':'')+notes[c.rule]+'</small>';
+    if(extra>0)html+='<small>'+('Apple Pay '+c.walletRate+'% at cashier. ')+notes[c.rule]+'</small>';
     html+='</article>';
   }
+  if(b==='SPC'&&choices.some(c=>c.lady))html+='<small>UOB Lady’s Solitaire earns no UNI$ at SPC.</small>';
   if(b==='SPC'&&checked('card1'))html+='<small>DBS Esso Mastercard is excluded from the <a href="https://www.posb.com.sg/personal/cards/promotion/spc-savings">DBS 5% discount</a>.</small>';
   if(promo)html+='<strong>Promotion replaces the standard rates above.</strong>';
   get(b+'deals').innerHTML=html;
@@ -458,7 +456,7 @@ function settings(b,ids) {
   const ref=Number(referenceData?.prices?.[grade.value]?.[b]);
   get(b+'price').placeholder=ref>0?ref.toFixed(2):'—';
   const price=Math.round(read(b+'price',ref)*100);
-  function options(member,apple,bankEnabled){
+  function options(member,bankEnabled){
     const base=!diesel && member ? programmes[b][0]??station : station;
     const choices=[];
     cards.forEach(([name,earn,rates,block=1],i)=>{
@@ -473,19 +471,21 @@ function settings(b,ids) {
       }
       const lady=i===5||i===6;
       if(lady && !['Esso','Shell','Caltex','SPC'].includes(b))earn=0;
-      if(b==='SPC' && !lady) earn=0;
-      const physicalRate=rate;
-      const standard=apple?base:physicalRate;
-      const rule=b==='Esso'?'esso':b==='Shell'&&i===2?'citi':'unknown';
-      choices.push({lady,name,block,earn,physicalRate,standard,rule,rate:promo?special:standard,
-        bank:b==='SPC'&&uob&&!apple&&!promo&&!get('bankBox').hidden&&bankEnabled});
+      if(b==='SPC'||(i===7&&b==='Shell'))earn=0;
+      const rule=b==='Esso'?(i===0?'dbs':'esso'):b==='Shell'&&i===2?'citi':'unknown';
+      const walletRate=rule==='dbs'?rate:base;
+      for(const apple of [false,true]){
+        const standard=apple?walletRate:rate;
+        const mobileBonus=i===7 && apple && !['SPC','Shell'].includes(b);
+        choices.push({lady,name,apple,block,mobileBonus,earn:mobileBonus?4:earn,physicalRate:rate,walletRate,standard,rule,
+          rate:promo?special:standard,bank:b==='SPC'&&uob&&!apple&&!promo&&!get('bankBox').hidden&&bankEnabled});
+      }
     });
     if(!ids.length)choices.push({name:'No card',rate:promo?special:base,earn:0,block:1});
     return {base,choices};
   }
-  const apple=checked('apple');
-  const {base,choices}=options(member,apple,checked('bank'));
-  showCardDeals(b,ids.length?choices:[],station,base,member,promo,diesel,apple);
+  const {base,choices}=options(member,checked('bank'));
+  showCardDeals(b,choices.filter(c=>c.apple===false),station,base,member,promo,diesel);
   const valid=choices.every(c=>Number.isFinite(c.rate+c.earn)) && coupons.every(c=>Number.isSafeInteger(c.count)&&c.count>0&&c.threshold>0&&c.discount>0);
   const tags=[member?'Member':'',promo?(Number.isFinite(special)?special+'% promo':'Enter promo rate'):'',...coupons.filter(c=>c.threshold&&c.discount).map(c=>c.count+' × $'+c.discount/100+' off $'+c.threshold/100),choices.some(c=>c.bank)?'UOB offer':''].filter(Boolean);
   get(b+'summary').textContent=b+' · '+(tags.join(' · ')||'Standard');
@@ -538,7 +538,19 @@ function compare(shop,room,value,requested){
     .sort((a,b)=>a.unit-b.unit||b.volume-a.volume||order(a,b))[0];
   return {best,fill:fills[0]};
 }
-function rankings(items,volume,byCard=false){
+function payment(r,value,detail=false){
+  const {shop,card,offer}=r;
+  if(card.apple==null)return '';
+  const other=shop.choices.find(c=>c.name===card.name&&c.apple!==card.apple);
+  const alt=[null,...shop.coupons].map(cp=>calculate(shop,other,offer.gross,cp,value)).sort(order)[0];
+  if(!order(r,alt))return 'Apple Pay or physical card'+(detail?' · same estimate':'');
+  const method=card.apple?'Apple Pay':'Physical card';
+  if(!detail)return method;
+  const diff=alt.offer.payable-offer.payable;
+  if(diff>0)return method+' · est. '+money(diff)+' less than '+(card.apple?'physical':'Apple Pay');
+  return method+' · ~'+(r.miles-alt.miles)+' more miles'+(diff<0?' for '+money(-diff)+' more':'');
+}
+function rankings(items,volume,value,byCard=false){
   // Scores are cents per litre, including the same miles weighting as the recommendation.
   const score=x=>byCard?(volume?x.cost/volume:0):x.unit;
   const lowest=score(items[0]);
@@ -554,6 +566,7 @@ function rankings(items,volume,byCard=false){
     return `<div class="rankItem ${best?'best':''}" style="--tone:${tone}">
       <div class="rankTitle"><strong>${byCard?x.card.name:x.shop.brand}</strong><b>${badge}</b></div>
       ${byCard?'':'<div>'+x.card.name+'</div><div>Pump '+money(a.gross)+' · '+litres(x.volume)+' L</div>'}
+      ${x.card.apple==null?'':'<div>'+payment(x,value)+'</div>'}
       <div class="rankPay">Pay ${money(a.payable)} · ${savingsPct(a)} saved</div>
       <div>${byCard?x.card.earn+' MPD':x.volume?money(a.payable/x.volume)+'/L cash':'—'} · ~${x.miles} miles</div>
       <div>${extras.join(' + ')}</div>
@@ -569,7 +582,9 @@ function result(r,title,current,capacity,value,alternatives,highlight=false){
     <output class="amount">${money(offer.gross)}</output>
     <p class="pick">${litres(volume)} L · ${Math.round((current+volume)/capacity*100)}% full after filling</p>
     <div class="metrics"><span>You pay<b>${money(offer.payable)}</b></span><span>Total savings<b>${savingsPct(offer)}</b></span>${rewardMetrics({...card,miles})}</div>
-    <p class="pick"><strong>${card.name}</strong>${card.name==='No card'?'':checked('apple')?' · Apple Pay':' · Physical card'}</p>
+    <p class="pick"><strong>${card.name}</strong></p>
+    ${card.apple==null?'':'<p class="pick"><strong>'+payment(r,value,true)+'</strong> at the cashier</p>'}
+    ${card.mobileBonus?'<p class="pick">Assumes available UOB mobile bonus allowance.</p>':''}
     ${shop.b==='Shell'&&card.lady&&card.earn>0?'<p class="pick">Shell miles are uncertain. UOB’s published terms differ.</p>':''}
     ${perks.length?'<p class="pick">'+perks.join(' · ')+'</p>':''}
     <details class="report" data-panel="breakdown"><summary>Breakdown</summary>
@@ -577,29 +592,28 @@ function result(r,title,current,capacity,value,alternatives,highlight=false){
     </details>
     <details class="report" data-panel="comparison"><summary>Comparison</summary>
     <div class="rankNote">Ranked by cost per litre including estimated miles. The badge shows how much more each option costs per litre than the best in its group. Payments are cash amounts.</div>
-    ${rankings(alternatives,volume)}
-    ${shop.choices.length>1?'<strong>Cards at '+shop.brand+' for '+money(offer.gross)+'</strong>'+
-      rankings(shop.choices.map(c=>[null,...shop.coupons].map(cp=>calculate(shop,c,offer.gross,cp,value)).sort(order)[0]).sort(order),volume,true):''}
+    ${rankings(alternatives,volume,value)}
+    ${shop.choices.length>2?'<strong>Cards at '+shop.brand+' for '+money(offer.gross)+'</strong>'+
+      rankings(shop.choices.map(c=>[null,...shop.coupons].map(cp=>calculate(shop,c,offer.gross,cp,value)).sort(order)[0]).sort(order).filter((r,i,all)=>all.findIndex(x=>x.card.name===r.card.name)===i),volume,value,true):''}
     </details></section>`;
 }
 function savingTip(shops,room,value,baseline){
-  const apple=checked('apple'),bank=checked('bank');
+  const bank=checked('bank');
   let best;
   for(const shop of shops){
     if(shop.promo)continue;
     const joinable=!shop.member && programmes[shop.b][0] && grade.value!=='Diesel';
     const canEnable=shop.b==='SPC' && !bank && !get('bankBox').hidden;
     for(const join of joinable?[false,true]:[false])
-      for(const physical of apple?[false,true]:[false])
         for(const enable of canEnable?[false,true]:[false]){
-          if(!join&&!physical&&!enable)continue;
-          const {choices}=shop.options(shop.member||join,apple&&!physical,bank||enable);
+          if(!join&&!enable)continue;
+          const {choices}=shop.options(shop.member||join,bank||enable);
           const {fill}=compare({...shop,choices},room,value,Math.round(room*shop.price));
           const saved=baseline.offer.payable-fill.offer.payable;
           if(saved<=0||fill.cost>=baseline.cost||saved<=(best?.saved||0))continue;
           const actions=[];
           if(join)actions.push('join '+memberships[brands.indexOf(shop.b)]);
-          if(fill.card.name!=='No card')actions.push((apple&&!physical?'use Apple Pay with your ':'pay with your physical ')+fill.card.name.split(' · ')[0]);
+          if(fill.card.name!=='No card')actions.push((fill.card.apple?'use Apple Pay with your ':'pay with your physical ')+fill.card.name.split(' · ')[0]);
           if(fill.offer.bank)actions.push('confirm the UOB offer applies');
           if(fill.offer.coupon)actions.push('use '+fill.offer.uses+' × '+money(fill.offer.coupon.discount)+' voucher');
           best={saved,brand:shop.brand,actions};
@@ -618,8 +632,6 @@ function render(){
   get('fuel').setAttribute('aria-valuetext',get('fuel').value+'% full');
   const ids=cards.map((_,i)=>i).filter(i=>checked('card'+i));
   get('valuation').hidden=!ids.length;
-  get('bank').disabled=checked('apple');
-  get('bank').parentElement.hidden=checked('apple');
   get('bankBox').hidden=!inDates('2026-01-01','2026-12-31')||grade.value==='Diesel'||!ids.some(i=>i>=4&&i<=7);
   get('bukit').hidden=!inDates('2026-12-01','2027-01-03');
   const selected=brands.map(b=>settings(b,ids));
