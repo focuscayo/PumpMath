@@ -202,7 +202,16 @@ nav button:hover{background:#28445f}
 .cardDeals .cardLine{display:flex;justify-content:space-between;gap:10px;margin-top:5px}
 .cardLine b{white-space:nowrap}
 .cardDeals .skip strong{color:var(--muted)}
-.baseRate{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-weight:600}
+.bestRate{display:flex;align-items:center;gap:12px;line-height:1.3}
+.bestRate strong{font-size:1.35rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bestRate span{font-weight:600}
+#offers .cardInfo{margin-top:4px;border:0;padding:0}
+#offers .cardInfo>summary{display:flex;align-items:center;gap:6px;min-height:36px;color:var(--mint);list-style:none;font-size:.82rem}
+.cardInfo>summary::-webkit-details-marker{display:none}
+.cardInfo>summary::after{content:'+';font-size:1rem}
+.cardInfo[open]>summary::after{content:'−'}
+#offers .cardInfo .note{margin-top:0}
+.cardDeals + .promoLine{margin-top:2px}
 .cardDeals article{margin-top:5px;padding:8px 0}
 .cardDeals small{margin-top:3px}
 </style>
@@ -245,8 +254,8 @@ nav button:hover{background:#28445f}
 <dialog class="inputs" id="preferences" aria-labelledby="settings-title">
 <div class="bar"><h2 id="settings-title"></h2><button id="done" type="button">Done</button></div>
 <div class="panel" id="vouchers" hidden><small id="vouchers-label"></small>
-<p class="note">We compare physical cards and Apple Pay at the cashier. Shell’s UOB discount is estimated for Apple Pay and confirmed for physical cards. Other unconfirmed Apple Pay discounts are excluded. Enter only promotions and vouchers valid with either method. Vouchers and bank rebates are separate. Enter quantities for each voucher. One type per fill. Promotions reset when you change grade.</p>
-<div id="offers"></div></div>
+<div id="offers"></div>
+<details><summary>How discounts work</summary><p class="note">We compare physical cards and Apple Pay at the cashier. Shell’s UOB discount is estimated for Apple Pay and confirmed for physical cards. Other unconfirmed Apple Pay discounts are excluded. Enter only promotions and vouchers valid with either method. Vouchers and bank rebates are separate. Enter quantities for each voucher. One type per fill. Promotions reset when you change grade.</p></details></div>
 <div class="panel" id="payment" hidden><label class="brandLine">Tank capacity (L)<input id="capacity" type="number" value="59" min="1" max="1000" step="0.1" inputmode="decimal" required></label><p class="note" id="capacity-error" hidden>Enter 1–1,000 litres, with up to one decimal place.</p><fieldset><legend>Which cards can you use?</legend>
 <div class="coupons" id="wallet"></div>
 <div id="valuation" hidden>
@@ -371,11 +380,15 @@ brands.forEach((b,j)=>{
   get('brand-prices').insertAdjacentHTML('beforeend',`<label>${b}${num(b+'price',b+' price per litre','',99,0.01)}</label>`);
   get('offers').insertAdjacentHTML('beforeend',`<details id="${b}group" ${j<2?"open":""}><summary id="${b}summary">${b}</summary>
   <div class="coupons">${tick(b+'member',memberships[j],j<2)}</div>
-  <p class="note">${note} ${url?'<a target="_blank" rel="noopener" href="'+url+'">Terms</a>':''}</p>
-  <div class="cardDeals" id="${b}deals"></div>
+  <div class="cardDeals">
+    <div class="bestRate" id="${b}bestRate"></div>
+    <details class="cardInfo"><summary>More info</summary>
+      <p class="note">${note} ${url?'<a target="_blank" rel="noopener" href="'+url+'">Terms</a>':''}</p>
+      <div id="${b}deals"></div>
+    </details>
+  </div>
   <div class="promoLine">${tick(b+'promo','Promotional rate')}<span>${num(b+'percent',b+' promotional rate (%)',j<2?23:'')} %</span></div>
   <div id="${b}promoBox" hidden>
-    <p class="note">Replaces the usual station and card discounts.</p>
     <div class="coupons">${tick(b+'stack','Coupons also accepted')}</div>
   </div>
   ${b==='SPC'?'<div id="bankBox"><div class="coupons">'+tick('bank','UOB · $3 off every $51 net',true)+'</div><p class="note">S$3 per S$51 after discounts and coupons through 31 Dec 2026. Physical UOB Visa, Mastercard or UnionPay required. Apple Pay excluded. <a href="https://www.uob.com.sg/personal/cards/card-privileges/fuel-power-spc.page">UOB terms</a></p></div>':''}
@@ -388,7 +401,7 @@ brands.forEach((b,j)=>{
   </div>
   </details>`);
 });
-function showCardDeals(b,owned,station,base,member,promo,catalogue){
+function showCardDeals(b,owned,station,base,member,promo,catalogue,special){
   const membership=memberships[brands.indexOf(b)];
   const has=id=>owned.some(c=>c.id===id);
   const top=Math.max(base,...owned.map(c=>c.standard));
@@ -396,9 +409,19 @@ function showCardDeals(b,owned,station,base,member,promo,catalogue){
   const row=(name,total)=>'<div class="cardLine"><span>'+name+'</span><b>'+total+'</b></div>';
   const section=(title,body,style='')=>'<article class="'+style+'"><strong>'+title+'</strong>'+body+'</article>';
   const parts=station?station+'% station'+(base>station?' + '+(base-station)+'% '+membership:''):'No verified base discount';
-  let html='<div class="baseRate"><strong>Standard discount</strong><span>'+base+'% before card</span></div><small>'+parts+'</small>';
+  const best=owned.filter(c=>c.standard===top&&top>base)
+    .sort((a,b)=>Number(b.bank)-Number(a.bank)||b.earn-a.earn)[0];
+  const title=best?best.name.split(' · ')[0]:base?'Standard discount':'No verified instant discount';
+  const formula=best&&base?base+'% standard + '+(top-base)+'% card':best?'Card discount':base?parts:'Check station offers';
+  const rate=promo?special:top;
+  const label=promo?'Promotional rate':title;
+  const subtitle=promo?'Replaces '+top+'% standard'+(best?' with '+title:''):
+    best?.bank?formula+' · UOB rebate separate':formula;
+  get(b+'bestRate').innerHTML='<strong>'+(Number.isFinite(rate)?rate+'%':'—')+'</strong>'+
+    '<div><span>'+label+'</span><small>'+subtitle+'</small></div>';
+  let html='<small>'+parts+'</small>';
+  if(promo)html+='<small>Standard rates below are for reference while the promotion is active.</small>';
   if(!member&&station)html+='<small>Select '+membership+' to include member savings.</small>';
-  if(promo)html+='<strong>Promotional rate active. The standard rates below are for reference only.</strong>';
   const notes={
     dbs:'Physical card or Apple Pay indoors. '+link('https://www.dbs.com.sg/personal/cards/promotion/esso-fuel-savings','DBS terms'),
     shellUob:'Physical card confirmed. Apple Pay discount unconfirmed. No UOB miles assumed. '+link('https://www.uob.com.sg/personal/cards/card-privileges/fuel-power-shell.page','UOB terms'),
@@ -525,7 +548,7 @@ function settings(b,ids) {
   }
   const {base,choices}=options(member,checked('bank'));
   const catalogue=options(true,false,cards.map((_,i)=>i)).choices.filter(c=>!c.apple);
-  showCardDeals(b,choices.filter(c=>c.apple===false),station,base,member,promo,catalogue);
+  showCardDeals(b,choices.filter(c=>c.apple===false),station,base,member,promo,catalogue,special);
   const valid=choices.every(c=>Number.isFinite(c.rate+c.earn)) && coupons.every(c=>Number.isSafeInteger(c.count)&&c.count>0&&c.threshold>0&&c.discount>0);
   const tags=[member?'Member':'',promo?(Number.isFinite(special)?special+'% promo':'Enter promo rate'):'',...coupons.filter(c=>c.threshold&&c.discount).map(c=>c.count+' × $'+c.discount/100+' off $'+c.threshold/100),choices.some(c=>c.bank)?'UOB offer':''].filter(Boolean);
   get(b+'summary').textContent=b+' · '+(tags.join(' · ')||'Standard');
