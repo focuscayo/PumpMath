@@ -327,8 +327,8 @@ brands.forEach((b,j)=>{
   get('brand-prices').insertAdjacentHTML('beforeend',`<label>${b}${num(b+'price',b+' price per litre','',99,0.01)}</label>`);
   get('offers').insertAdjacentHTML('beforeend',`<details id="${b}group" ${j<2?"open":""}><summary id="${b}summary">${b}</summary>
   <div class="coupons">${tick(b+'use','Compare '+b,true)}${tick(b+'member',memberships[j],j===0)}</div>
-  <details><summary>Discount details</summary><p class="note">${note} ${url?'<a target="_blank" rel="noopener" href="'+url+'">Terms</a>':''}</p>
-  <div class="brandLine"><span>Standard discount (%)</span>${num(b+'rate',b+' base discount')}</div></details>
+  <p class="note">${note} ${url?'<a target="_blank" rel="noopener" href="'+url+'">Terms</a>':''}</p>
+  <div class="brandLine"><span>Standard discount (%)</span>${num(b+'rate',b+' base discount')}</div>
   <div class="promoLine">${tick(b+'promo','Promotional rate')}<span>${num(b+'percent',b+' promotional rate (%)',j<2?23:'')} %</span></div>
   <div id="${b}promoBox" hidden>
     <p class="note">Replaces the usual station and card discounts.</p>
