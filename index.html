@@ -120,7 +120,7 @@ section{padding:18px;border-radius:19px}
 .panel small{display:block;font-weight:400;color:var(--muted);padding:3px 0 0 17px}
 .panel small:empty{display:none}
 .tank-row{margin-bottom:22px}
-#category{margin-top:12px}
+#wallet label{min-width:0;flex-shrink:1}
 .reference{margin-bottom:0;padding-bottom:0;border-bottom:0}
 .brandLine{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
 .brandLine label{display:flex;gap:8px;align-items:center;min-height:42px}
@@ -193,7 +193,7 @@ nav button:hover{background:#28445f}
 </head>
 <body>
 <main>
-<header><div class="brand"><img src="data:image/webp;base64,UklGRvoLAABXRUJQVlA4IO4LAACQOwCdASrAAMAAPkkijkUioiGSmWV8KASEpuul2UrT5P8pfbbtf90/CnOaGh7KPz39c/G/52/4b/Z+yr7jvcH/S7/Of1LrbeZb+Wf4L9i/dk/0H7S9gB/Mf8p6zfqq/uB7Bv7N+m5+zPwl/t/+1PtH///WZesnar/jOVqSP/Zj7/7OuzHa2/ym+G5r/mPQC9Zftv+/4zPmS9F//e+q/ht0BP5T/bP+n/dPXT/3/8Z56/zX/Gf+X/KfAT/Nf6z/1/7r2gP2b9lL9sy5lRtCs684g+HwsAgb7Vm+ocRidHOz7jK3dlHpy8bxHChfV4e7Xwz79WtAAgCW+RJKi6qVVU6Q4N/FDwhYLP6wJ8CATCEKNvlnJ5UH8oEbqmqy94WyVNIxwtWPMeXO0TsHPX3IpLy8Rrkqx86CXvsxidqbsV686Ux+lwscTdnjabVtr7uF5uigcOe/IgFZuKajpHEMihK9tuKQIUlJqDMo0RxGW1zRm0SbAtIw2y3jqmFzKfj7odEUGCvKr5Hgk+2bVtgJBiOxsP2O3sfYYPbRLDMdXhqIQrn54E96ez7KvU///XrUGjVqpv4yhpNQjFg8BGleR1yNPQAcJt6io/v0fS2pUZB2DXhOsV6rZ76DssLdmhpkikhEhuhUAAD+/EUf+MbLyrv//hBEcsvtxb1J1d59Qt1fSrZetPPgsEoWB0/EnsfCVIHnWVfRP1tznRBrL4uZAobjZyqF+0OI0tjApH6jZ0Bl7cI6BJA+e6s5vC3ZD8GJI6ehuYmdNZN3hyemwWkAua//+f9ZnIavnTCbXdVi4i7YSEBHRL11Wv5pZ2aZoTu192Ge8HEdEVDvl/G97v3UKPDYl3M8QhncXbZdz55NqUyEy1guOxAfcRi7WKvdtn5E6pU5G6tfN9JBQfyy3zFq1IATpAX7qp5G+8auZcrkv//R0iVgdtUF4e4EKVyVKouUGI5tZdtBE+CLb7AOgkUvkwosMqmUyQbIEkZust0OXkCIUy9hJL6LzprvXho4mu66cuXwXrzcNe9gmhBbt2sxbkNcBfrOt6qR8qg0b+wO2BZcFDe4RF223V2s6v+LlHSyQU06AjY53tYbDDmGvltNOrPK8Emz02/0ZuEBERrD7RoUD/kz1AKVmkGyIDTAGG7hI/290/1Rkyzua/CGMwLq+fb0UeNXUC2tCu1O2fQr+q9rmfBCfLD/7WaAT2WCY30KGl79y/mmNDrPof5KQaxA3ckfC2/M1rYUfnJTkxpTXp+qqXdcVq3omjKzGGF7W/vg2nsk+njgq100f13EiOjnHsQvmZqxFyESK6bagkPv/kExXa7E/Kxh/VUBlbboxNbS+idFHGEqtKWAppUBZ+09AI6CLAw2ovFrNWZsNhpoAgmyjfXE+Hac64afFGwM1CHTFvZxs+xio3kSbsFptYPzy6GEy1BCWOSZ+oBBH+av7/rhoVUDiK24PKrJ/EiymPa+N5BQwuc80a8hx9HgLORaV+Q0SRfFIf822Mz/OMa53Y41jel9Dm+D8APOXPNs4PkFGj+3ZBx2/HR80NaARm8RXNAFjkhB5xSkPxAnb3e46LmEf2Q1QjK2zX85F7yrt4P+fntjTKzb063Sw6yUX1JiAUNnDbcVe8uymBsr8MzUK1RU7ejwBIoIGdjsQ8fL5hb7lRiCk5Q3W7KRGJfP0H57Pd++73lWXeNGdBYD9h379UFOr1f32ruwjHJphVau60JPEe8Wp9S2iGJllGQphrkqhPyakcaho6hyHoiNx8FI85yU+My8/piZx3a/gisQ1OoIQ7Nxic1QZx5nMsuo3RkSPyYOKIQTN6FenP3/g9ExXm62qjvQw61d/X0I6vvAgvzxiyfvzVJiSMLVme0HubYe0wpOIFrQsoIwZpwIbPLR24gFHkIXCzcbMpzUtTRTeUog9WkdaMe5uvf/sQTLYdJZHYZRsyWtNYD/wQcB/cnGHCOEi7bRfPTQ5EwQfPxIFvZPqJ2SMcrQ9gdgzWxLvDj3XfhUplDv0NiR2AF2iLn0ddOOsseGAxTYSorlL41O40IN0+XffLMD+nTT4/XSBiHDk4djG/At+X52r35YCxVVNLKtfMMSP/U8DxOyOE6ZfGr+vZ9xn6yysJRBXLcLmqWGapdyCMg8Rme6NDKEbooJzQfO07AGkBxWduh0LzPGRe4kPMI1pu/QqhwtGcsUhuQoMdMlqNWETV5XW8bOS7vCJFFwQlKciyAwsepL0A5IJfr6Y2A7k+DjFL519yxZn3q/o7RjYiRsoiXBjSgilMvaEf4B9mtQmsreeNvDDsdV1mW/E+D2Fp6JQmX+1+KxZN1n1R0lPMdk/C9wIhXfmJa0R3KBMxygSghf0emeUIEyF66vaI/+kJW4IZuTVTeuMMZZfMreVDMaBgNwT4U6Epu1wi/2twEokBon+PHhFJKm8U27IBibfOD5AMZrfot9r/mIzwBwwrnhE3PzhZR3QrXV2FFT//2hBVquuXe2tSdc+OCn7dzhx6EMOwnGcz3gGyAXXxNF4rD2JQ9WsqlqtjxMz6HYwq+AmKflZot7a6yFgXYTX0UYn/q9kjWV6t91UxHZEY9iddsCAAslbaLntITIOByyBegRvahaToVspGJXIXgOgzyGXZHoxAT7balJTlz/NBci/38M16++CxV+whbr3CwKXb/DZWxRr8jz6hdsHR0x1GwyRTCwhOZxxoWgjA6bcHLrCKNJL5nJTvAW27s3AhYSPBlg8XVfthl4+w+DLg9Wx+9B+WQt2Fua/yxpi3v4mmZ50/z/oc5fRGa8M4BLXP2e8S5BINpcpDDMNDPbA4e6w3Usb9bVLc4X1o+UCxM8W0wKbeAuLkz1bSJTRgPOWahPkXm2ug01lSx8OpeMj1e6BqH1BMQNFoppKY3S1dVY1VNrR1GOwhNm1mki9Y1kWNak9+0zrtJNPiYApfW9814C3nT9TwPc9phrsbh34mw0yZWibk/vrwaNUrHZE5D4d9NCcu6KUDi7NA1zLGUvN3cfg9nwNuHy5z1gUH02g5ejX6EgixCN2FyjdGgdrTGSTOGSuIEO4tAlOCCIzoUqhgcIODx5/fyEiYtGrDP30CerI0060QtuVZowvVyC/hB/SU63xzU0b+H6DpxN91tQG/thCnz90gZAVdShKI8ghdNROIDWz9z7qfia/iI0P3XDkQLFdsJ/Nn5HpEO6zQXISVZ/42q7Pcpj5LJd3PgFlidGxKAAMRDoYIwYpeUs71YVOd5C+qsNBYwM8vRd9jhHTQ9E51TJ7kQTS4c4CNgg1TFgY8jv2/cBAt69EGyiNNQ7YWx+nd7tkELyU9jFB9K6DsnWUExEAx6k1ItyBGZNtBlL2DMzdjptKdWYKZBltfvfokKXDxRV1/bElPbjiDOh3nfiInnnp9yUSzNMlR+P3Gn7B2M5y4w66nyIRncbP8fXMZMfYpo/waBD14aWmxmObKB+HDhngkEtojjgyw/EEPFXj9Yz/iLdmSqwCgxhwAg9iGwiYI1R2lGNDx36ZrN2bfY95DYDXh1rxB6FN0WQnhINDNXR+BDjF0TwduGXWvJPRAKLPODbMIw6o9FEermeoqgOkLTvSKV9j+AEs/+nPe9uvbNv9rrr2fR7HKAGlN57Zd68/8T/3wvNUBYLMS4xyRNhctrOpUWU6wi3og7OWxm4v146ssGTpw2rdKH8Mxdl2yhd2BMIm87LrgCgwOWETKfpFRNBi/5vKehT46FIgQAfJ0fkqdhFDvIdY1XeTenVkKz7V+oIEJcw6YUwbBRfp/SLcfHkbXPpvUpdVvfpGkDa2ufuR92EMPseIGuGNBAc2rN+UeAA2//f+p5DdPpxOYRDaeJwjDn3Nv5286O7yVuEuDQ8HLYPfS+IGGsrDELoiWUttXINusfOYIyJkFRLfT7Is8dsJidPtMsWOIarC4GAgqwSJa03jPAyNQE8QTNT9GdUbR10En7tjTDO9hVI6kvNbiagwZszjQmlnAsT2QoBXBPEk5nNxFL3g+k+1nqymPynQBVKKDUQWaw6e1mht05iPennKA4rowhrGWjnsxOjLaXQ4+3A9AHGyQAB6aiQAAA=" width="192" height="192" alt=""><h1>PumpMath</h1></div><nav><button type="button" id="open-vouchers" aria-label="Memberships &amp; vouchers" title="Memberships &amp; vouchers" aria-haspopup="dialog" aria-controls="preferences"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 5h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6Z"/><path d="M15 5v2m0 4v2m0 4v2"/></svg>Vouchers</button><button type="button" id="open-payment" aria-label="Cards &amp; miles" title="Cards &amp; miles" aria-haspopup="dialog" aria-controls="preferences"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="M2 10h20M6 15h4"/></svg>Cards</button></nav></header>
+<header><div class="brand"><img src="data:image/webp;base64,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" width="192" height="192" alt=""><h1>PumpMath</h1></div><nav><button type="button" id="open-vouchers" aria-label="Memberships &amp; vouchers" title="Memberships &amp; vouchers" aria-haspopup="dialog" aria-controls="preferences"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 5h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6Z"/><path d="M15 5v2m0 4v2m0 4v2"/></svg>Vouchers</button><button type="button" id="open-payment" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="preferences"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3"/><path stroke-width="3" d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>Settings</button></nav></header>
 <div class="estimates" id="results" aria-live="polite"></div>
 <div class="tools">
 <section id="tank"><div class="tank-label"><label for="fuel-percent">Fuel left (%)</label><output id="fuel-value" for="fuel fuel-percent"></output></div>
@@ -229,14 +229,12 @@ nav button:hover{background:#28445f}
 <div class="bar"><h2 id="settings-title"></h2><button id="done" type="button">Done</button></div>
 <div class="panel" id="vouchers" hidden><small id="vouchers-label"></small><p class="note">Enter how many vouchers you have. Each fill uses one type only. Promotions reset when you change grade.</p>
 <div id="offers"></div></div>
-<div class="panel" id="payment" hidden><small id="payment-label"></small><fieldset><legend>Which cards can you use?</legend>
+<div class="panel" id="payment" hidden><label class="brandLine">Tank capacity (L)<input id="capacity" type="number" value="59" min="1" max="1000" step="0.1" inputmode="decimal" required></label><p class="note" id="capacity-error" hidden>Enter 1–1,000 litres, with up to one decimal place.</p><fieldset><legend>Which cards can you use?</legend>
 <div class="coupons" id="wallet"></div>
-<div id="category" class="coupons"><label><input type="checkbox" id="transport" checked>Transport category</label></div>
-<p id="cap" class="note">Assumes eligible spend within the S$750 monthly Transport cap. Switch off for the base rate. <a href="https://www.uob.com.sg/assets/pdfs/ladys-cards-tcs.pdf">UOB terms</a></p>
 <div id="valuation" hidden>
 <details><summary>How estimates work</summary>
-<p>December 2026 petrol estimates assume eligible physical cards and membership at the cashier. Check grade, caps and exclusions. Miles use the amount charged, with S$5 blocks for DBS Altitude and UOB Lady’s Solitaire. Actual points and rounding may differ. Excludes later rebates, loyalty points and transfer fees.</p>
-<p>Check rates with <a href="https://www.dbs.com.sg/altitude">DBS</a>, <a href="https://www.americanexpress.com/sg/credit-cards/singapore-airlines-pps-club/">Amex PPS</a> (first S$3,800/month), <a href="https://www.citibank.com.sg/pdf/0225/Citi_PremierMiles_Cardmembers_Agreement.pdf">Citi</a> and <a href="https://www.uob.com.sg/personal/cards/card-privileges/fuel-power-shell.page">UOB</a>. Lady’s Solitaire uses the <a href="https://www.uob.com.sg/personal/cards/rewards/ladys-card/index.page">Transport merchant list</a> for Esso, Shell, Caltex and SPC. Other cards at SPC default to zero miles. Edit MPD by brand if needed.</p></details>
+<p>December 2026 petrol estimates assume eligible physical cards and membership at the cashier. Transport assumes eligible spend within the S$750 monthly category cap. Select Normal for the base rate. Miles use the amount charged, with S$5 blocks for DBS Altitude and UOB Lady’s Solitaire. Actual points and rounding may differ. Excludes later rebates, loyalty points and transfer fees.</p>
+<p>Check rates with <a href="https://www.dbs.com.sg/altitude">DBS</a>, <a href="https://www.americanexpress.com/sg/credit-cards/singapore-airlines-pps-club/">Amex PPS</a> (first S$3,800/month), <a href="https://www.citibank.com.sg/pdf/0225/Citi_PremierMiles_Cardmembers_Agreement.pdf">Citi</a> and <a href="https://www.uob.com.sg/personal/cards/card-privileges/fuel-power-shell.page">UOB</a>. Lady’s Solitaire uses the <a href="https://www.uob.com.sg/personal/cards/rewards/ladys-card/index.page">Transport merchant list</a> for Esso, Shell, Caltex and SPC. Other cards at SPC default to zero miles.</p></details>
 </div></fieldset>
 </div>
 </dialog>
@@ -277,13 +275,13 @@ function discounts(gross, percentage, couponCents, thresholdCents, count=0) {
 function savingsPct({gross,payable}) {
   return litres(gross ? (gross-payable)*100/gross : 0)+'%';
 }
-function breakdown(offer, percentage, current, price, fullGross) {
+function breakdown(offer, percentage, current, price, fullGross, capacity) {
   const {gross, coupon, percentageSavings, extraSavings, payable} = offer;
-  const added = gross === fullGross ? 59 - current : gross / price;
+  const added = gross === fullGross ? capacity - current : gross / price;
   const saved = gross - payable;
 
   const couponName = coupon ? 'Use ' + offer.uses + ' × ' + money(coupon.discount) + ' off ' + money(coupon.threshold) : '';
-  return `<p>${litres(added)} L added · ${litres(current + added)} L in tank (${Math.round((current + added) / 59 * 100)}%)</p>
+  return `<p>${litres(added)} L added · ${litres(current + added)} L in tank (${Math.round((current + added) / capacity * 100)}%)</p>
     ${coupon ? '<p><strong>' + couponName + '</strong></p>' : ''}
     <dl>
       <div><dt>Instant savings</dt><dd>${money(percentageSavings)} (${percentage}%)</dd></div>
@@ -309,7 +307,8 @@ const cards = [
   ['Citi PremierMiles',1.2,{Esso:14,Shell:14,Caltex:14}],
   ['Amex PPS Club',1.3,{SPC:15}],
   ['UOB One',0,{Shell:17}],
-  ['UOB Lady’s Solitaire',4,{Shell:14},500],
+  ['UOB Lady’s Solitaire · Normal',0.4,{Shell:14},500],
+  ['UOB Lady’s Solitaire · Transport',4,{Shell:14},500],
   ['UOB Preferred Platinum Visa',0,{Shell:14}],
   ['Other card',0,{}]
 ];
@@ -347,7 +346,7 @@ const read=(id,fallback=NaN)=>{
   if(!el.validity.valid) return NaN;
   return el.value===''?fallback:el.valueAsNumber;
 };
-cards.forEach(([name],i)=>get('wallet').insertAdjacentHTML('beforeend',tick('card'+i,name,i===5)));
+cards.forEach(([name],i)=>get('wallet').insertAdjacentHTML('beforeend',tick('card'+i,name,i===6)));
 brands.forEach((b,j)=>{
   const [,note,url]=programmes[b];
   get('brand-prices').insertAdjacentHTML('beforeend',`<label>${b}${num(b+'price',b+' price per litre','',99,0.01)}</label>`);
@@ -417,7 +416,7 @@ function settings(b,ids) {
   const choices=[];
   cards.forEach(([name,earn,rates,block=1],i)=>{
     if(!ids.includes(i))return;
-    const uob=i>=4&&i<=6;
+    const uob=i>=4&&i<=7;
     let rate=base;
     if(!diesel && get(b+'rate').value===''){
       if(member || b==='Caltex') rate=rates[b]??base;
@@ -425,12 +424,10 @@ function settings(b,ids) {
       if(b==='Caltex'&&i===2&&grade.value==='98')rate=16;
       if(b==='SPC' && (uob||[0,1,3].includes(i)))rate=base+5;
     }
-    if(i===5){
-      name+=checked('transport')?' · Transport':' · Base';
-      earn=['Esso','Shell','Caltex','SPC'].includes(b)?(checked('transport')?4:0.4):0;
-    }
-    if(b==='SPC' && i!==5) earn=0;
-    choices.push({lady:i===5,name,block,earn,rate:promo?special:rate,
+    const lady=i===5||i===6;
+    if(lady && !['Esso','Shell','Caltex','SPC'].includes(b))earn=0;
+    if(b==='SPC' && !lady) earn=0;
+    choices.push({lady,name,block,earn,rate:promo?special:rate,
       bank:b==='SPC'&&uob&&!promo&&!get('bankBox').hidden&&checked('bank')});
   });
   if(!ids.length)choices.push({name:'No card',rate:promo?special:base,earn:0,block:1});
@@ -508,20 +505,20 @@ function rankings(items,volume,byCard=false){
     </div>`;
   }).join('')+'</div>';
 }
-function result(r,title,current,value,alternatives,highlight=false){
+function result(r,title,current,capacity,value,alternatives,highlight=false){
   const {shop,card,offer,volume,miles,full}=r;
   const perks=[shop.member?memberships[brands.indexOf(shop.b)]:'',shop.promo?card.rate+'% promo':'',
     offer.coupon?offer.uses+' × '+money(offer.coupon.discount)+(offer.coupon.fuel?' '+offer.coupon.fuel:'')+' coupon':'',
     offer.bank?money(offer.bank)+' UOB offer':''].filter(Boolean);
   return `<section data-slot="${highlight?'main':title==='Custom amount'?'trial':'full'}" class="${highlight?'total':''}"><h2>${title} · ${shop.brand}</h2>
     <output class="amount">${money(offer.gross)}</output>
-    <p class="pick">${litres(volume)} L · ${Math.round((current+volume)/59*100)}% full after filling</p>
+    <p class="pick">${litres(volume)} L · ${Math.round((current+volume)/capacity*100)}% full after filling</p>
     <div class="metrics"><span>You pay<b>${money(offer.payable)}</b></span><span>Total savings<b>${savingsPct(offer)}</b></span>${rewardMetrics({...card,miles})}</div>
     <p class="pick"><strong>${card.name}</strong></p>
     ${shop.b==='Shell'&&card.lady&&card.earn>0?'<p class="pick">Shell miles are uncertain. UOB’s published terms differ.</p>':''}
     ${perks.length?'<p class="pick">'+perks.join(' · ')+'</p>':''}
     <details class="report" data-panel="breakdown"><summary>Breakdown</summary>
-    ${breakdown(offer,card.rate,current,shop.price,full)}
+    ${breakdown(offer,card.rate,current,shop.price,full,capacity)}
     </details>
     <details class="report" data-panel="comparison"><summary>Comparison</summary>
     <div class="rankNote">Ranked by cost per litre including estimated miles. The badge shows how much more each option costs per litre than the best in its group. Payments are cash amounts.</div>
@@ -531,13 +528,14 @@ function result(r,title,current,value,alternatives,highlight=false){
     </details></section>`;
 }
 function render(){
-  const field=get('fuel-percent'),current=59*field.valueAsNumber/100;
-  get('fuel-value').textContent=field.validity.valid?Math.round(current)+' of 59 L':'—';
+  const capacity=read('capacity');
+  const field=get('fuel-percent'),current=capacity*field.valueAsNumber/100;
+  get('capacity-error').hidden=Number.isFinite(capacity);
+  get('fuel-value').textContent=field.validity.valid&&Number.isFinite(capacity)?Math.round(current)+' of '+capacity+' L':'—';
   get('fuel').setAttribute('aria-valuetext',get('fuel').value+'% full');
   const ids=cards.map((_,i)=>i).filter(i=>checked('card'+i));
-  get('category').hidden=get('cap').hidden=!ids.includes(5);
   get('valuation').hidden=!ids.length;
-  get('bankBox').hidden=!inDates('2026-01-01','2026-12-31')||grade.value==='Diesel'||!ids.some(i=>i>=4&&i<=6);
+  get('bankBox').hidden=!inDates('2026-01-01','2026-12-31')||grade.value==='Diesel'||!ids.some(i=>i>=4&&i<=7);
   get('bukit').hidden=!inDates('2026-12-01','2027-01-03');
   const selected=brands.map(b=>settings(b,ids)).filter(s=>checked(s.b+'use'));
   const shops=selected.filter(s=>s.price>0 && s.price<=9900 && s.valid);
@@ -547,25 +545,25 @@ function render(){
   const openPanels=[...document.querySelectorAll('.report[open]')].map(el=>el.closest('section').dataset.slot+'-'+el.dataset.panel);
   get('clear-pump').hidden=amount.value==='' && !amount.validity.badInput;
   comparison.replaceChildren();
-  get('payment-label').textContent=ids.map(i=>cards[i][0]).join(', ')||'No cards';
   const count=selected.flatMap(s=>s.coupons).reduce((n,c)=>n+(c.count||0),0);
   get('vouchers-label').textContent=selected.filter(s=>s.member).length+' memberships · '+count+' active vouchers';
   get('coverage').textContent=[skipped.length?'Skipped '+skipped.join(', ')+'.':'',shops.some(s=>s.manual)?'* Manual price.':'',''].join(' ').trim();
   if(!field.validity.valid){results.textContent='Check fuel level.';return;}
-  if(current>=59){results.textContent='Your tank is full.';return;}
+  if(!Number.isFinite(capacity)){results.textContent='Check tank capacity in Settings.';return;}
+  if(current>=capacity){results.textContent='Your tank is full.';return;}
   if(!shops.length){results.textContent=refresh.disabled?'Checking prices…':'Choose brands and enter missing prices or rates below.';return;}
-  const room=59-current;
+  const room=capacity-current;
   const rows=shops.map(s=>compare(s,room,value));
   const fills=rows.map(r=>r.fill).sort(order);
   const deals=rows.map(r=>r.best).sort((a,b)=>a.unit-b.unit||b.volume-a.volume);
   const pick=deals[0],separate=pick.offer.gross!==pick.full;
-  results.innerHTML=result(pick,separate?'Best per litre':'Fill the tank',current,value,deals,true)+
-    (separate?result(fills[0],'Best full tank',current,value,fills):'');
+  results.innerHTML=result(pick,separate?'Best per litre':'Fill the tank',current,capacity,value,deals,true)+
+    (separate?result(fills[0],'Best full tank',current,capacity,value,fills):'');
   if(!amount.validity.valid)comparison.textContent='Check the pump amount.';
   else if(amount.value!==''){
     const request=Math.round(amount.valueAsNumber*100);
     const trials=shops.map(s=>compare(s,room,value,request).fill).sort((a,b)=>a.unit-b.unit||b.volume-a.volume);
-    comparison.innerHTML=(trials.some(t=>t.full<request)?'<p>Amounts capped at tank capacity.</p>':'')+result(trials[0],'Custom amount',current,value,trials);
+    comparison.innerHTML=(trials.some(t=>t.full<request)?'<p>Amounts capped at tank capacity.</p>':'')+result(trials[0],'Custom amount',current,capacity,value,trials);
   }
   for(const el of document.querySelectorAll('.report')){
     el.open=openPanels.includes(el.closest('section').dataset.slot+'-'+el.dataset.panel);
@@ -604,9 +602,20 @@ async function refreshPrices() {
 refresh.addEventListener('click', refreshPrices);
 
 
+const capacityField=get('capacity');
+try {
+  const saved=localStorage.getItem('PumpMath.capacity');
+  if(saved!==null)capacityField.value=saved;
+  if(!capacityField.validity.valid)capacityField.value=capacityField.defaultValue;
+} catch {}
 const byGrade=new Map();
 let previousGrade=grade.value;
 document.querySelector('main').addEventListener('input',({target})=>{
+  if(target===capacityField && capacityField.validity.valid){
+    try { localStorage.setItem('PumpMath.capacity',capacityField.value); } catch {}
+  }
+  if(target===get('card5')&&target.checked)get('card6').checked=false;
+  if(target===get('card6')&&target.checked)get('card5').checked=false;
   if(target===grade){
     const fields=brands.flatMap(b=>['price','rate'].map(k=>b+k));
     byGrade.set(previousGrade,Object.fromEntries(fields.map(id=>[id,get(id).value])));
