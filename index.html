@@ -140,9 +140,9 @@ section{padding:18px;border-radius:19px}
 .metrics span:nth-child(-n+2){grid-column:span 2;display:flex;align-items:center;justify-content:space-between;font-size:.92rem;border-bottom:1px solid currentColor;padding-bottom:5px}
 .metrics span:first-child b{font-size:1.2rem}
 }
-#done,.qty button{font:inherit;font-size:.9rem;border:1px solid var(--edge);background:#20372d;color:var(--mint);border-radius:13px;padding:0 14px;min-height:44px;cursor:pointer}
-#preferences{background:#192b24;color:inherit;border:1px solid var(--edge);border-radius:22px;width:min(94vw,540px);max-height:90dvh;padding:0 18px 12px;overscroll-behavior:contain}
-#preferences::backdrop{background:#050d09b8}
+#done,#closeDeals,.qty button{font:inherit;font-size:.9rem;border:1px solid var(--edge);background:#20372d;color:var(--mint);border-radius:13px;padding:0 14px;min-height:44px;cursor:pointer}
+#preferences,#activeDeals{background:#192b24;color:inherit;border:1px solid var(--edge);border-radius:22px;width:min(94vw,540px);max-height:90dvh;padding:0 18px 12px;overscroll-behavior:contain}
+#preferences::backdrop,#activeDeals::backdrop{background:#050d09b8}
 body:has(dialog[open]){overflow:hidden}
 .bar{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;background:#192b24;padding:14px 0}
 .bar h2{margin:0;font-size:1.25rem}
@@ -214,11 +214,20 @@ nav button:hover{background:#28445f}
 .cardDeals + .promoLine{margin-top:2px}
 .cardDeals article{margin-top:5px;padding:8px 0}
 .cardDeals small{margin-top:3px}
+#dealStrip{width:100%;display:flex;align-items:center;gap:9px;padding:10px 13px;margin:0 0 10px;border-radius:14px;background:#16372c;border:1px solid #325848;color:var(--mint);font:inherit;font-size:.88rem;cursor:pointer;text-align:left;min-height:44px}
+#dealStrip span{flex:1;color:#f1fff6}
+#dealStrip::after{content:'›';font-size:1.25rem}
+#activeDeals article{border-top:1px solid var(--edge);padding:14px 0;line-height:1.55}
+#activeDeals a,.autoRate button{color:var(--mint)}
+#activeDeals a{margin-left:10px}
+.autoRate{font-size:.8rem;color:var(--muted)}
+.autoRate button{background:none;border:0;text-decoration:underline;font:inherit;cursor:pointer;padding:8px}
+#activeDeals .note{margin:0 0 10px}
 </style>
 </head>
 <body>
 <main>
-<header><div class="brand"><img src="data:image/webp;base64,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" width="192" height="192" alt=""><h1>PumpMath</h1></div><nav><button type="button" id="open-vouchers" aria-label="Memberships &amp; vouchers" title="Memberships &amp; vouchers" aria-haspopup="dialog" aria-controls="preferences"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 5h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6Z"/><path d="M15 5v2m0 4v2m0 4v2"/></svg>Vouchers</button><button type="button" id="open-payment" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="preferences"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3"/><path stroke-width="3" d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>Settings</button></nav></header>
+<header><div class="brand"><img src="data:image/webp;base64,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" width="192" height="192" alt=""><h1>PumpMath</h1></div><nav><button type="button" id="open-vouchers" aria-label="Memberships &amp; offers" title="Memberships &amp; offers" aria-haspopup="dialog" aria-controls="preferences"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 5h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6Z"/><path d="M15 5v2m0 4v2m0 4v2"/></svg>Vouchers</button><button type="button" id="open-payment" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="preferences"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3"/><path stroke-width="3" d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>Settings</button></nav></header>
 <div class="tools">
 <section id="tank"><div class="tank-label"><label for="fuel-percent">Fuel left (%)</label><output id="fuel-value" for="fuel fuel-percent"></output></div>
 <div class="tank-row">
@@ -233,6 +242,12 @@ nav button:hover{background:#28445f}
 </div>
 <div class="estimates" id="results" aria-live="polite"></div>
 <aside class="note" id="saving-tips" hidden></aside>
+<button type="button" id="dealStrip" aria-haspopup="dialog"><b>23% off</b><span id="dealNames">Checking offers…</span></button>
+<dialog id="activeDeals" aria-labelledby="dealTitle">
+<div class="bar"><h2 id="dealTitle">Active 23% offers</h2><button id="closeDeals" type="button">Done</button></div>
+<div id="dealList"></div><p class="note" id="dealTime"></p>
+<p class="note">Checked every 6 hours. Only verified offers for your grade and memberships apply automatically. App-only deals may be missing. Adjust rates in Memberships &amp; offers.</p>
+</dialog>
 <section id="station"><div class="reference">
 <div class="price-controls">
 <h2>Fuel price (S$/L)</h2>
@@ -260,7 +275,7 @@ nav button:hover{background:#28445f}
 <div class="coupons" id="wallet"></div>
 <div id="valuation" hidden>
 <details><summary>How estimates work</summary>
-<p>December 2026 estimates use your payment method in Vouchers. Transport assumes eligible spend within the S$750 monthly category cap. Select Normal for the base rate. Miles use the amount charged, with S$5 blocks for DBS Altitude and UOB Lady’s Solitaire. Actual points and rounding may differ. Excludes later rebates, loyalty points and transfer fees.</p>
+<p>December 2026 estimates use your payment method in Memberships & offers. Transport assumes eligible spend within the S$750 monthly category cap. Select Normal for the base rate. Miles use the amount charged, with S$5 blocks for DBS Altitude and UOB Lady’s Solitaire. Actual points and rounding may differ. Excludes later rebates, loyalty points and transfer fees.</p>
 <p>Check rates with <a href="https://www.dbs.com.sg/altitude">DBS</a>, <a href="https://www.americanexpress.com/sg/credit-cards/singapore-airlines-pps-club/">Amex PPS</a> (first S$3,800/month), <a href="https://www.citibank.com.sg/pdf/0225/Citi_PremierMiles_Cardmembers_Agreement.pdf">Citi</a> and <a href="https://www.uob.com.sg/personal/cards/card-privileges/fuel-power-shell.page">UOB</a>. Lady’s Solitaire uses the <a href="https://www.uob.com.sg/personal/cards/rewards/ladys-card/index.page">Transport merchant list</a> for Esso, Shell, Caltex and SPC. Other cards at SPC default to zero miles.</p></details>
 </div></fieldset>
 </div>
@@ -388,6 +403,7 @@ brands.forEach((b,j)=>{
     </details>
   </div>
   <div class="promoLine">${tick(b+'promo','Promotional rate')}<span>${num(b+'percent',b+' promotional rate (%)',['Esso','Shell','SPC'].includes(b)?23:'')} %</span></div>
+  <div class="autoRate"><span id="${b}state"></span><button type="button" id="${b}reset" hidden>Use automatic</button></div>
   <div id="${b}promoBox" hidden>
     ${b==='SPC'?'<p class="note" id="spcOfferNote" hidden></p>':''}
     <div class="coupons">${tick(b+'stack','Coupons also accepted')}</div>
@@ -691,12 +707,98 @@ function savingTip(shops,room,value,baseline){
           best={saved,brand:shop.brand,actions};
         }
   }
-  if(!best)return 'Check '+baseline.shop.brand+' for extra vouchers or a member promotion. Add confirmed offers in Vouchers to recalculate.';
+  if(!best)return 'Check '+baseline.shop.brand+' for extra vouchers or a member promotion. Add confirmed offers in Memberships & offers to recalculate.';
   const last=best.actions.pop();
   const steps=best.actions.length?best.actions.join(', ')+' and '+last:last;
   return 'To save another '+money(best.saved)+' on a full tank, '+steps+' at '+best.brand+'.';
 }
+const sources={Esso:'aster.com.sg',Shell:'shell.com.sg',SPC:'spc.com.sg',Caltex:'caltex.com'};
+const overrides=new Set();
+let feed,checkedOnce=false,loading=false,attempt=0;
+const sgTime=n=>new Date(n).toLocaleString('en-SG',{timeZone:'Asia/Singapore',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+for(const b of brands){
+  try{
+    const saved=localStorage.getItem('PumpMath.member.'+b);
+    if(saved!==null)get(b+'member').checked=saved==='true';
+  }catch{}
+  get(b+'reset').onclick=()=>{
+    overrides.delete(b);
+    get(b+'percent').value=get(b+'percent').defaultValue;
+    render();
+  };
+}
+function validOffer(o){
+  try{
+    const url=new URL(o.url);
+    return sources[o.brand] && url.protocol==='https:' &&
+      [sources[o.brand],'www.'+sources[o.brand]].includes(url.host) &&
+      o.rate===23 && Array.isArray(o.grades) && o.grades.includes(grade.value) &&
+      Date.parse(o.start)<=Date.now() && Date.now()<Date.parse(o.end);
+  }catch{return false}
+}
+function syncOffers(){
+  const stamp=Date.parse(feed?.checkedAt);
+  const fresh=stamp<=Date.now()+60000 && Date.now()-stamp<12*3600000;
+  const rows=[],names=[];
+  for(const b of brands){
+    const offer=fresh&&feed.offers.find(o=>o?.brand===b&&validOffer(o));
+    const report=!offer&&b==='Esso'&&grade.value==='95'&&inDates('2026-12-25','2026-12-27');
+    const manual=overrides.has(b),member=checked(b+'member');
+    if(!manual){
+      get(b+'promo').checked=!!offer&&member;
+      if(offer)get(b+'percent').value='23';
+    }
+    get(b+'reset').hidden=!manual;
+    get(b+'state').textContent=manual?'Manual override':offer?(member?'Applied automatically':'Select membership to apply'):report?'Reported · confirm in the Esso app':'';
+    if(!offer&&!report)continue;
+    names.push(b+(report?'*':''));
+    const row=document.createElement('article');
+    const title=document.createElement('strong');
+    title.textContent=b+' · '+(report?'Reported, unverified':'Verified');
+    row.append(title);
+    if(offer){
+      const link=document.createElement('a');
+      link.href=offer.url;link.target='_blank';link.rel='noopener';link.textContent='Terms';row.append(link);
+    }
+    const info=document.createElement('div');
+    const status=manual?(checked(b+'promo')?'Manual rate':'Switched off'):member?'Applied automatically':'Requires '+memberships[brands.indexOf(b)];
+    info.textContent=report?'Weekend report for 95. Check Esso’s app for dates. '+(manual?status:'Enable manually in Memberships & offers.'):
+      status+' · through '+sgTime(Date.parse(offer.end)-60000)+' SGT';
+    row.append(info);rows.push(row);
+  }
+  const empty=!checkedOnce?'Checking offers…':fresh?'None verified for this grade':'Check unavailable';
+  get('dealNames').textContent=names.length?names.join(' · '):empty;
+  get('dealStrip').setAttribute('aria-label','Active 23% offers · '+get('dealNames').textContent);
+  get('dealList').replaceChildren(...(rows.length?rows:[empty]));
+  get('dealTime').textContent=(names.includes('Esso*')?'* User report. ':'')+(fresh?'Last scan '+sgTime(stamp)+' SGT'+(feed.partial?.length?' · some sources unavailable':''):checkedOnce?'No recent scan. Automatic discounts paused.':'');
+}
+async function loadOffers(){
+  if(loading)return;
+  loading=true;attempt=Date.now();
+  for(const path of ['https://raw.githubusercontent.com/focuscayo/PumpMath/main/promotions.json','./promotions.json']){
+    try{
+      const res=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(8500)});
+      if(!res.ok)continue;
+      const data=await res.json();
+      const stamp=Date.parse(data.checkedAt);
+      if(!Array.isArray(data.offers)||!Number.isFinite(stamp)||stamp>Date.now()+60000)continue;
+      if(!feed||stamp>=Date.parse(feed.checkedAt))feed=data;
+      if(Date.now()-stamp<12*3600000)break;
+    }catch{}
+  }
+  checkedOnce=true;loading=false;render();
+}
+get('dealStrip').onclick=()=>{render();get('activeDeals').showModal()};
+get('closeDeals').onclick=()=>get('activeDeals').close();
+function checkClock(){
+  if(document.hidden)return;
+  render();
+  if(Date.now()-attempt>=15*60000)loadOffers();
+}
+document.addEventListener('visibilitychange',checkClock);
+setInterval(checkClock,60000);
 function render(){
+  syncOffers();
   const capacity=read('capacity');
   const field=get('fuel-percent'),current=capacity*field.valueAsNumber/100;
   get('capacity-error').hidden=Number.isFinite(capacity);
@@ -789,6 +891,12 @@ try {
 const byGrade=new Map();
 let previousGrade=grade.value;
 document.querySelector('main').addEventListener('input',({target})=>{
+  for(const b of brands){
+    if(target===get(b+'promo')||target===get(b+'percent'))overrides.add(b);
+    if(target===get(b+'member')){
+      try{localStorage.setItem('PumpMath.member.'+b,String(target.checked))}catch{}
+    }
+  }
   if(target===capacityField && capacityField.validity.valid){
     try { localStorage.setItem('PumpMath.capacity',capacityField.value); } catch {}
   }
@@ -803,6 +911,8 @@ document.querySelector('main').addEventListener('input',({target})=>{
     byGrade.set(previousGrade,Object.fromEntries(fields.map(id=>[id,get(id).value])));
     for(const id of fields)get(id).value=byGrade.get(grade.value)?.[id]??'';
     previousGrade=grade.value;
+    overrides.clear();
+    for(const b of brands)get(b+'percent').value=get(b+'percent').defaultValue;
     get('bt').checked=false;
     for(const b of brands){
       get(b+'promo').checked=false;
@@ -814,6 +924,7 @@ document.querySelector('main').addEventListener('input',({target})=>{
   render();
 });
 refreshPrices();
+loadOffers();
 </script>
 </body>
 </html>
