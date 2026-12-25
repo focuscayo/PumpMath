@@ -640,9 +640,9 @@ function payment(r,value,detail=false){
   if(diff>0)return method+' · est. '+money(diff)+' less than '+(card.apple?'physical':'Apple Pay');
   return method+' · ~'+(r.miles-alt.miles)+' more miles'+(diff<0?' for '+money(-diff)+' more':'');
 }
-function rankings(items,volume,value,byCard=false){
+function rankings(items,value){
   // Scores are cents per litre, including the same miles weighting as the recommendation.
-  const score=x=>byCard?(volume?x.cost/volume:0):x.unit;
+  const score=x=>x.unit;
   const lowest=score(items[0]);
   return '<div class="ranking">'+items.map(x=>{
     const gap=Math.max(0,score(x)-lowest);
@@ -654,11 +654,11 @@ function rankings(items,volume,value,byCard=false){
       a.extraSavings?a.uses+' × '+money(a.coupon.discount)+' coupon':'',
       a.bank?money(a.bank)+' UOB offer':''].filter(Boolean);
     return `<div class="rankItem ${best?'best':''}" style="--tone:${tone}">
-      <div class="rankTitle"><strong>${byCard?x.card.name:x.shop.brand}</strong><b>${badge}</b></div>
-      ${byCard?'':'<div>'+x.card.name+'</div><div>Pump '+money(a.gross)+' · '+litres(x.volume)+' L</div>'}
+      <div class="rankTitle"><strong>${x.shop.brand}</strong><b>${badge}</b></div>
+      <div>${x.card.name}</div><div>Pump ${money(a.gross)} · ${litres(x.volume)} L</div>
       ${x.card.apple==null?'':'<div>'+payment(x,value)+'</div>'}
       <div class="rankPay">Pay ${money(a.payable)} · ${savingsPct(a)} saved</div>
-      <div>${byCard?x.card.earn+' MPD':x.volume?money(a.payable/x.volume)+'/L cash':'—'} · ~${x.miles} miles${x.card.shellTransport?' (reported, unconfirmed)':''}</div>
+      <div>${x.volume?money(a.payable/x.volume)+'/L cash':'—'} · ~${x.miles} miles${x.card.shellTransport?' (reported, unconfirmed)':''}</div>
       <div>${extras.join(' + ')}</div>
     </div>`;
   }).join('')+'</div>';
@@ -681,10 +681,8 @@ function result(r,title,current,capacity,value,alternatives,highlight=false){
     ${breakdown(offer,card.rate,current,shop.price,full,capacity)}
     </details>
     <details class="report" data-panel="comparison"><summary>Comparison</summary>
-    <div class="rankNote">Ranked by cost per litre including estimated miles. The badge shows how much more each option costs per litre than the best in its group. Payments are cash amounts.</div>
-    ${rankings(alternatives,volume,value)}
-    ${shop.choices.length>2?'<strong>Cards at '+shop.brand+' for '+money(offer.gross)+'</strong>'+
-      rankings(shop.choices.map(c=>[null,...shop.coupons].map(cp=>calculate(shop,c,offer.gross,cp,value)).sort(order)[0]).sort(order).filter((r,i,all)=>all.findIndex(x=>x.card.name===r.card.name)===i),volume,value,true):''}
+    <div class="rankNote">Ranked by cost per litre including estimated miles. Each brand shows its best card and payment method.</div>
+    ${rankings(alternatives,value)}
     </details></section>`;
 }
 function savingTip(shops,room,value,baseline){
