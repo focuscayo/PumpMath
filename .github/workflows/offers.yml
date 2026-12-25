@@ -1,0 +1,27 @@
+name: Check Singapore fuel offers
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['scripts/offers.py']
+permissions:
+  contents: write
+concurrency: pumpmath-offers
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y tesseract-ocr
+      - run: python3 scripts/offers.py
+      - name: Publish only the validated feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file="repos/$GITHUB_REPOSITORY/contents/promotions.json"
+          sha=$(gh api "$file" --jq .sha)
+          gh api --method PUT "$file" -f message="Refresh verified fuel offers" -f sha="$sha" -f content="$(base64 -w0 promotions.json)" >/dev/null
