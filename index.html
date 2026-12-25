@@ -387,8 +387,9 @@ brands.forEach((b,j)=>{
       <div id="${b}deals"></div>
     </details>
   </div>
-  <div class="promoLine">${tick(b+'promo','Promotional rate')}<span>${num(b+'percent',b+' promotional rate (%)',j<2?23:'')} %</span></div>
+  <div class="promoLine">${tick(b+'promo','Promotional rate')}<span>${num(b+'percent',b+' promotional rate (%)',['Esso','Shell','SPC'].includes(b)?23:'')} %</span></div>
   <div id="${b}promoBox" hidden>
+    ${b==='SPC'?'<p class="note" id="spcOfferNote" hidden></p>':''}
     <div class="coupons">${tick(b+'stack','Coupons also accepted')}</div>
   </div>
   ${b==='SPC'?'<div id="bankBox"><div class="coupons">'+tick('bank','UOB · $3 off every $51 net',true)+'</div><p class="note">S$3 per S$51 after discounts and coupons through 31 Dec 2026. Physical UOB Visa, Mastercard or UnionPay required. Apple Pay excluded. <a href="https://www.uob.com.sg/personal/cards/card-privileges/fuel-power-spc.page">UOB terms</a></p></div>':''}
@@ -478,14 +479,21 @@ function showCardDeals(b,owned,station,base,member,promo,catalogue,special){
   if(more)html+=section(b==='Sinopec'&&has(8)?'Check your station offer':'Cards outside your wallet',more);
   get(b+'deals').innerHTML=html;
 }
+const spcChristmas=()=>checked('SPCpromo')&&read('SPCpercent')===23&&inDates('2026-12-24','2026-12-28');
 function settings(b,ids) {
   const member=checked(b+'member'), diesel=grade.value==='Diesel';
   const bt=b==='Sinopec' && !get('bukit').hidden && checked('bt');
-  const promo=bt||checked(b+'promo');
+  const selectedPromo=checked(b+'promo');
+  const christmas=b==='SPC'&&spcChristmas();
+  if(b==='SPC'){
+    get('spcOfferNote').hidden=!christmas;
+    get('spcOfferNote').textContent=member?'24–28 Dec 2026 · Eligible bank rebates apply after discounts and coupons.':'Select SPC&U to apply the 23% member offer for 24–28 Dec 2026.';
+  }
+  const promo=bt||(selectedPromo&&(!christmas||member));
   const stack=!promo||(!bt&&checked(b+'stack'));
-  get(b+'promoBox').hidden=!promo||bt;
+  get(b+'promoBox').hidden=!selectedPromo||bt;
   get(b+'promo').disabled=bt;
-  get(b+'percent').disabled=bt || !promo;
+  get(b+'percent').disabled=bt || !selectedPromo;
   get(b+'percent').placeholder='0';
   get(b+'coupons').hidden=!stack;
   get(b+'custom').hidden=!read(b+'other',0);
@@ -540,7 +548,7 @@ function settings(b,ids) {
         const standard=apple?walletRate:rate;
         const mobileBonus=i===7 && apple && !['SPC','Shell'].includes(b);
         choices.push({id:i,uob,lady,name,apple,block,mobileBonus,earn:mobileBonus?4:earn,physicalRate:rate,walletRate,standard,rule,
-          rate:promo?special:standard,bank:b==='SPC'&&uob&&!apple&&!promo&&!get('bankBox').hidden&&bankEnabled});
+          rate:promo?special:standard,bank:b==='SPC'&&uob&&!apple&&(!promo||christmas)&&!get('bankBox').hidden&&bankEnabled});
       }
     });
     if(!selected.length)choices.push({name:'No card',rate:promo?special:base,earn:0,block:1});
@@ -696,7 +704,7 @@ function render(){
   get('fuel').setAttribute('aria-valuetext',get('fuel').value+'% full');
   const ids=cards.map((_,i)=>i).filter(i=>checked('card'+i));
   get('valuation').hidden=!ids.length;
-  get('bankBox').hidden=!inDates('2026-01-01','2026-12-31')||grade.value==='Diesel'||!ids.some(i=>i>=4&&i<=7);
+  get('bankBox').hidden=!inDates('2026-01-01','2026-12-31')||(grade.value==='Diesel'&&!(spcChristmas()&&checked('SPCmember')))||!ids.some(i=>i>=4&&i<=7);
   get('bukit').hidden=!inDates('2026-12-01','2027-01-03');
   const selected=brands.map(b=>settings(b,ids));
   const shops=selected.filter(s=>s.price>0 && s.price<=9900 && s.valid);
