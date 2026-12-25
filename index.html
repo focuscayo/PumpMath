@@ -441,7 +441,7 @@ function showCardDeals(b,owned,station,base,member,promo,catalogue,special){
   if(!member&&station)html+='<small>Select '+membership+' to include member savings.</small>';
   const notes={
     dbs:'Physical card or Apple Pay indoors. '+link('https://www.dbs.com.sg/personal/cards/promotion/esso-fuel-savings','DBS terms'),
-    shellUob:'Physical card confirmed. Apple Pay discount unconfirmed. No UOB miles assumed. '+link('https://www.uob.com.sg/personal/cards/card-privileges/fuel-power-shell.page','UOB terms'),
+    shellUob:'Physical card confirmed. Apple Pay discount unconfirmed. '+(has(6)?'Lady’s Solitaire Transport estimates 4 mpd based on reports despite UOB’s exclusion. ':'No UOB miles assumed. ')+link('https://www.uob.com.sg/personal/cards/card-privileges/fuel-power-shell.page','UOB terms'),
     citi:'Physical card required at the cashier.',
     esso:'Use the physical card for this rate.',
     unknown:'Use the physical card. Apple Pay discount unconfirmed.'
@@ -557,13 +557,15 @@ function settings(b,ids) {
       }
       const lady=i===5||i===6;
       if(lady && !['Esso','Shell','Caltex','SPC'].includes(b))earn=0;
-      if(b==='SPC'||(uob&&b==='Shell'))earn=0;
+      // Transport earnings at Shell are reported in practice despite UOB’s published exclusion.
+      const shellTransport=b==='Shell'&&i===6;
+      if(b==='SPC'||(uob&&b==='Shell'&&!shellTransport))earn=0;
       const rule=b==='Shell'&&uob?'shellUob':b==='Esso'?(i===0?'dbs':'esso'):b==='Shell'&&i===2?'citi':'unknown';
       const walletRate=rule==='dbs'||rule==='shellUob'?rate:base;
       for(const apple of [false,true]){
         const standard=apple?walletRate:rate;
         const mobileBonus=i===7 && apple && !['SPC','Shell'].includes(b);
-        choices.push({id:i,uob,lady,name,apple,block,mobileBonus,earn:mobileBonus?4:earn,physicalRate:rate,walletRate,standard,rule,
+        choices.push({id:i,uob,lady,shellTransport,name,apple,block,mobileBonus,earn:mobileBonus?4:earn,physicalRate:rate,walletRate,standard,rule,
           rate:promo?special:standard,bank:b==='SPC'&&uob&&!apple&&(!promo||christmas)&&!get('bankBox').hidden&&bankEnabled});
       }
     });
@@ -656,7 +658,7 @@ function rankings(items,volume,value,byCard=false){
       ${byCard?'':'<div>'+x.card.name+'</div><div>Pump '+money(a.gross)+' · '+litres(x.volume)+' L</div>'}
       ${x.card.apple==null?'':'<div>'+payment(x,value)+'</div>'}
       <div class="rankPay">Pay ${money(a.payable)} · ${savingsPct(a)} saved</div>
-      <div>${byCard?x.card.earn+' MPD':x.volume?money(a.payable/x.volume)+'/L cash':'—'} · ~${x.miles} miles</div>
+      <div>${byCard?x.card.earn+' MPD':x.volume?money(a.payable/x.volume)+'/L cash':'—'} · ~${x.miles} miles${x.card.shellTransport?' (reported, unconfirmed)':''}</div>
       <div>${extras.join(' + ')}</div>
     </div>`;
   }).join('')+'</div>';
@@ -673,7 +675,7 @@ function result(r,title,current,capacity,value,alternatives,highlight=false){
     <p class="pick"><strong>${card.name}</strong></p>
     ${card.apple==null?'':'<p class="pick"><strong>'+payment(r,value,true)+'</strong> at the cashier</p>'}
     ${card.mobileBonus?'<p class="pick">Assumes available UOB mobile bonus allowance.</p>':''}
-    ${shop.b==='Shell'&&card.uob?'<p class="pick">No UOB miles assumed at Shell.</p>':''}
+    ${card.shellTransport?'<p class="pick">4 mpd reported at Shell. UOB’s terms exclude Shell, so miles aren’t guaranteed.</p>':''}
     ${perks.length?'<p class="pick">'+perks.join(' · ')+'</p>':''}
     <details class="report" data-panel="breakdown"><summary>Breakdown</summary>
     ${breakdown(offer,card.rate,current,shop.price,full,capacity)}
